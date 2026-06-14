@@ -1,0 +1,237 @@
+{
+  "title": "Bennett Family Tree",
+  "people": [
+    {
+      "id": "p1",
+      "name": "Arthur Bennett",
+      "gender": "male",
+      "photo": "",
+      "phone": "",
+      "address": "Riverton",
+      "dob": "1928-04-12",
+      "dateOfDeath": "2009-11-03",
+      "profession": "Farmer",
+      "bloodGroup": "O+",
+      "fatherId": null,
+      "motherId": null,
+      "spouses": [
+        {
+          "id": "p2",
+          "status": "married"
+        }
+      ],
+      "isInLaw": false
+    },
+    {
+      "id": "p2",
+      "name": "Eleanor Bennett",
+      "gender": "female",
+      "photo": "",
+      "phone": "",
+      "address": "Riverton",
+      "dob": "1932-07-21",
+      "dateOfDeath": "2015-02-18",
+      "profession": "Teacher",
+      "bloodGroup": "A+",
+      "fatherId": null,
+      "motherId": null,
+      "spouses": [
+        {
+          "id": "p1",
+          "status": "married"
+        }
+      ],
+      "isInLaw": true
+    },
+    {
+      "id": "p3",
+      "name": "James Bennett",
+      "gender": "male",
+      "photo": "",
+      "phone": "",
+      "address": "Riverton",
+      "dob": "1955-03-09",
+      "dateOfDeath": "",
+      "profession": "Civil Engineer",
+      "bloodGroup": "O+",
+      "fatherId": "p1",
+      "motherId": "p2",
+      "spouses": [
+        {
+          "id": "p4",
+          "status": "married"
+        }
+      ],
+      "isInLaw": false
+    },
+    {
+      "id": "p4",
+      "name": "Margaret Bennett",
+      "gender": "female",
+      "photo": "",
+      "phone": "",
+      "address": "Riverton",
+      "dob": "1958-09-14",
+      "dateOfDeath": "",
+      "profession": "Nurse",
+      "bloodGroup": "B+",
+      "fatherId": null,
+      "motherId": null,
+      "spouses": [
+        {
+          "id": "p3",
+          "status": "married"
+        }
+      ],
+      "isInLaw": true
+    },
+    {
+      "id": "p5",
+      "name": "Susan Carter",
+      "gender": "female",
+      "photo": "",
+      "phone": "",
+      "address": "Lakeside",
+      "dob": "1960-12-02",
+      "dateOfDeath": "",
+      "profession": "Physician",
+      "bloodGroup": "A-",
+      "fatherId": "p1",
+      "motherId": "p2",
+      "spouses": [
+        {
+          "id": "p6",
+          "status": "married"
+        }
+      ],
+      "isInLaw": false
+    },
+    {
+      "id": "p6",
+      "name": "David Carter",
+      "gender": "male",
+      "photo": "",
+      "phone": "",
+      "address": "Lakeside",
+      "dob": "1957-06-25",
+      "dateOfDeath": "",
+      "profession": "Accountant",
+      "bloodGroup": "O-",
+      "fatherId": null,
+      "motherId": null,
+      "spouses": [
+        {
+          "id": "p5",
+          "status": "married"
+        }
+      ],
+      "isInLaw": true
+    },
+    {
+      "id": "p7",
+      "name": "Michael Bennett",
+      "gender": "male",
+      "photo": "",
+      "phone": "",
+      "address": "Riverton",
+      "dob": "1982-01-30",
+      "dateOfDeath": "",
+      "profession": "Architect",
+      "bloodGroup": "O+",
+      "fatherId": "p3",
+      "motherId": "p4",
+      "spouses": [
+        {
+          "id": "p8",
+          "status": "married"
+        }
+      ],
+      "isInLaw": false
+    },
+    {
+      "id": "p8",
+      "name": "Laura Bennett",
+      "gender": "female",
+      "photo": "",
+      "phone": "",
+      "address": "Riverton",
+      "dob": "1985-05-19",
+      "dateOfDeath": "",
+      "profession": "Graphic Designer",
+      "bloodGroup": "AB+",
+      "fatherId": null,
+      "motherId": null,
+      "spouses": [
+        {
+          "id": "p7",
+          "status": "married"
+        }
+      ],
+      "isInLaw": true
+    },
+    {
+      "id": "p9",
+      "name": "Emily Bennett",
+      "gender": "female",
+      "photo": "",
+      "phone": "",
+      "address": "Hilltown",
+      "dob": "1986-08-08",
+      "dateOfDeath": "",
+      "profession": "Journalist",
+      "bloodGroup": "B+",
+      "fatherId": "p3",
+      "motherId": "p4",
+      "spouses": [],
+      "isInLaw": false
+    },
+    {
+      "id": "p10",
+      "name": "Daniel Carter",
+      "gender": "male",
+      "photo": "",
+      "phone": "",
+      "address": "Lakeside",
+      "dob": "1988-11-11",
+      "dateOfDeath": "",
+      "profession": "Software Developer",
+      "bloodGroup": "A-",
+      "fatherId": "p6",
+      "motherId": "p5",
+      "spouses": [],
+      "isInLaw": false
+    },
+    {
+      "id": "p11",
+      "name": "Sophie Bennett",
+      "gender": "female",
+      "photo": "",
+      "phone": "",
+      "address": "Riverton",
+      "dob": "2012-04-03",
+      "dateOfDeath": "",
+      "profession": "Student",
+      "bloodGroup": "O+",
+      "fatherId": "p7",
+      "motherId": "p8",
+      "spouses": [],
+      "isInLaw": false
+    },
+    {
+      "id": "p12",
+      "name": "Oliver Bennett",
+      "gender": "male",
+      "photo": "",
+      "phone": "",
+      "address": "Riverton",
+      "dob": "2015-10-27",
+      "dateOfDeath": "",
+      "profession": "Student",
+      "bloodGroup": "AB+",
+      "fatherId": "p7",
+      "motherId": "p8",
+      "spouses": [],
+      "isInLaw": false
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+/* ============================================================
+   config.js — the ONE place that defines the global design of
+   the tree. Change a value here and EVERY card / EVERY
+   connection line updates at once. Pure data-driven design.
+
+   (Pure colours/fonts for cards also live as CSS variables in
+   css/style.css :root — this file controls geometry, which
+   fields show, and the connection-line look.)
+   ============================================================ */
+
+const CONFIG = {
+  // ---- global CARD design ----
+  card: {
+    width: 168,
+    height: 168,
+    // which fields appear on every tree card
+    // (the full profile page always shows everything)
+    showPhoto: true,
+    showDates: true,
+    showProfession: false,
+    showDeceasedMark: false,
+  },
+
+  // ---- global LAYOUT spacing ----
+  layout: {
+    coupleGap: 46,   // gap between spouses inside a couple (room for ring badge)
+    siblingGap: 30,  // gap between sibling family blocks
+    rowGap: 86,      // vertical gap between generations
+  },
+
+  // ---- global CONNECTION-LINE design ----
+  connectors: {
+    spouse: { color: "#cdd8ea", width: 2 },   // spouse ↔ spouse
+    parent: { color: "#cdd8ea", width: 2 },   // parent → child
+    dot: { color: "#9fb2d0", r: 3.5 },        // junction dots on the lines
+    marriage: { ring: "#7c8db3", bg: "#ffffff", r: 13 }, // interlocking-rings badge
+  },
+};

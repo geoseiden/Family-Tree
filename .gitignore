@@ -1,0 +1,17 @@
+# --- Never commit real family exports (may contain personal data) ---
+*.dtable
+*.xlsx
+*.csv
+*.pdf
+
+# --- Local tooling / editor / OS ---
+.claude/
+*.log
+ft-server.log
+.DS_Store
+Thumbs.db
+*.swp
+node_modules/
+
+# Keep the sample data/people.json and an empty photos/ folder in the repo.
+# When you add a real family, your own people.json + photos/ replace them locally.
