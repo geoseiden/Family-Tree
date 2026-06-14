@@ -1,5 +1,9 @@
 # 🌳 Family Tree
 
+> 🤖 **Built entirely with [Claude](https://claude.com/claude-code) (Anthropic's Claude Opus).**
+> The full website, the data model, the SeaTable converter, and this documentation
+> were designed and written with Claude.
+
 A lightweight, **fully static** family-tree website. No backend, no database, no
 build step, no dependencies, no monthly cost. All the data lives in a single
 JSON file, and the whole site can be hosted **free forever** on GitHub Pages.
