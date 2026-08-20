@@ -137,7 +137,7 @@ function buildTree() {
 
   drawConnectors();
   drawCards();
-  fitToScreen();
+  openingView();
 }
 
 function drawConnectors() {
@@ -319,6 +319,47 @@ function fitToScreen(animate = false) {
     scale = s; tx = targetTx; ty = targetTy;
     applyTransform();
   }
+}
+
+/* ---- the view the page opens on ---- */
+
+/* The head of the tree: topmost row, and within it the leftmost person.
+   A blood relative is preferred over a spouse who married in, so we land
+   on the ancestor rather than on the card sitting beside them. */
+function topPerson() {
+  const placedIds = Object.keys(pos);
+  if (!placedIds.length) return null;
+  const minY = Math.min(...placedIds.map(id => pos[id].y));
+  const topRow = placedIds.filter(id => pos[id].y === minY)
+                          .sort((a, b) => pos[a].x - pos[b].x);
+  const byId = id => PEOPLE.find(p => p.id === id);
+  return topRow.find(id => !(byId(id) || {}).isInLaw) || topRow[0];
+}
+
+/* Centre one person horizontally and park them `topOffset` down the screen. */
+function focusPerson(id, s, animate = false) {
+  const p = pos[id];
+  if (!p) { fitToScreen(animate); return; }
+  const view = (CONFIG && CONFIG.openView) || {};
+  s = Math.min(2.5, Math.max(0.08, s || view.zoom || 1));
+  const rect = svg.getBoundingClientRect();
+  const offset = typeof view.topOffset === "number" ? view.topOffset : 0.28;
+  const targetTx = rect.width / 2 - (p.x + CARD_W / 2) * s;
+  const targetTy = rect.height * offset - (p.y + CARD_H / 2) * s;
+  if (animate) {
+    animateTo(targetTx, targetTy, s, 480);
+  } else {
+    stopAnim();
+    scale = s; tx = targetTx; ty = targetTy;
+    applyTransform();
+  }
+}
+
+function openingView() {
+  const view = (CONFIG && CONFIG.openView) || {};
+  const head = view.focusTop === false ? null : topPerson();
+  if (head) focusPerson(head);
+  else fitToScreen();
 }
 
 function setupPanZoom() {

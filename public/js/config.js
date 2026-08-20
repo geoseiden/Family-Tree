@@ -35,4 +35,14 @@ const CONFIG = {
     dot: { color: "#9fb2d0", r: 3.5 },        // junction dots on the lines
     marriage: { ring: "#7c8db3", bg: "#ffffff", r: 13 }, // interlocking-rings badge
   },
+
+  // ---- what the tree shows when the page FIRST opens ----
+  openView: {
+    // true  -> zoom in on the person at the top of the tree
+    // false -> fit the whole tree on screen (the original behaviour)
+    focusTop: true,
+    zoom: 1,          // scale when focusing; 1 = cards at natural size
+    topOffset: 0.28,  // where that person sits vertically:
+                      // 0 = hard against the top edge, 0.5 = centred
+  },
 };
