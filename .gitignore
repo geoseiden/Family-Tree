@@ -13,5 +13,16 @@ Thumbs.db
 *.swp
 node_modules/
 
-# Keep the sample data/people.json and an empty photos/ folder in the repo.
-# When you add a real family, your own people.json + photos/ replace them locally.
+# public/data/people.json and public/photos/ hold the FICTIONAL sample tree
+# and stay in the repo — the Worker falls back to them until you upload
+# something real. Real family data never lands there; see /local/ below.
+
+# --- Real family data: converted locally, never tracked ---
+# tools/dtable-to-json.js writes here. It sits OUTSIDE public/, which is the
+# only directory wrangler deploys — so this can be neither committed nor
+# published, without anyone having to remember a rule.
+/local/
+
+# --- Cloudflare ---
+.wrangler/
+.dev.vars

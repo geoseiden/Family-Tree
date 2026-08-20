@@ -6,7 +6,14 @@
 
 A lightweight, **fully static** family-tree website. No backend, no database, no
 build step, no dependencies, no monthly cost. All the data lives in a single
-JSON file, and the whole site can be hosted **free forever** on GitHub Pages.
+JSON file.
+
+Host it two ways:
+
+- **GitHub Pages** — free forever, but everything in it is public.
+- **Cloudflare Workers** — password-protected, with an upload page where you
+  drop a fresh SeaTable export to update the tree, and **the family's real data
+  never enters the git repo**. See **[docs/DEPLOY.md](docs/DEPLOY.md)**.
 
 It's designed so a **non-technical family** can contribute data through an online
 form, while the site itself stays simple, fast, and self-contained.
@@ -33,9 +40,12 @@ form, while the site itself stays simple, fast, and self-contained.
 
 ## 🧱 Tech stack
 
-Plain **HTML + CSS + vanilla JavaScript**. No frameworks, no npm install, no
-bundler. The optional data converter (`tools/dtable-to-json.js`) is a single
-Node.js script that uses only built-in modules.
+Plain **HTML + CSS + vanilla JavaScript**. No frameworks, no bundler, no build
+step — the browser runs exactly the files in the repo. The converter and the
+in-browser ZIP reader are hand-written with zero dependencies.
+
+The only npm dependency in the whole project is **wrangler**, and only if you
+deploy to Cloudflare. The Worker itself is three small ES modules.
 
 ---
 
@@ -43,24 +53,36 @@ Node.js script that uses only built-in modules.
 
 ```
 .
-├── index.html            # Zoomable / pannable tree (the "Overview" page)
-├── list.html             # Searchable member list
-├── person.html           # Individual profile page (person.html?id=…)
-├── css/
-│   └── style.css         # All styling + the colour theme (CSS variables)
-├── js/
-│   ├── config.js         # 🎛  Global design knobs (card size, colours, lines)
-│   ├── data.js           # Loads people.json + derives relationships
-│   ├── tree.js           # Tree layout, rendering, pan/zoom
-│   ├── list.js           # Member-list page
-│   └── person.js         # Profile page
-├── data/
-│   └── people.json       # ⭐ THE data — every person + their links
-├── photos/               # Photo image files (referenced from people.json)
+├── public/               # ⭐ the website — the ONLY directory ever deployed
+│   ├── index.html        #    Zoomable / pannable tree (the "Overview" page)
+│   ├── list.html         #    Searchable member list
+│   ├── person.html       #    Individual profile page (person.html?id=…)
+│   ├── login.html        #    Password gate (self-contained, no dependencies)
+│   ├── admin.html        #    Upload page — drop a .dtable, publish the tree
+│   ├── css/style.css     #    All styling + the colour theme (CSS variables)
+│   ├── js/
+│   │   ├── config.js     #    🎛  Global design knobs (card size, colours, lines)
+│   │   ├── data.js       #    Loads people.json + derives relationships
+│   │   ├── tree.js       #    Tree layout, rendering, pan/zoom
+│   │   ├── list.js       #    Member-list page
+│   │   ├── person.js     #    Profile page
+│   │   ├── admin.js      #    Upload page logic
+│   │   ├── unzip.js      #    Minimal ZIP reader (reads a .dtable in-browser)
+│   │   └── convert-core.js #  SeaTable → people.json, shared by browser + CLI
+│   ├── data/people.json  #    The FICTIONAL sample tree (real data never here)
+│   └── photos/           #    Photo files for the sample
+├── worker/               # The Cloudflare Worker
+│   ├── index.js          #    Router: password gate, data routes, admin API
+│   ├── auth.js           #    Signed-cookie sessions
+│   └── storage.js        #    R2 / KV adapter + atomic version pointer
 ├── tools/
-│   ├── dtable-to-json.js # Converts a SeaTable export → people.json
+│   ├── dtable-to-json.js # CLI converter (offline/backup path) → local/
 │   └── SEATABLE_SETUP.md # How to collect data with a SeaTable form
-└── docs/screenshot.png
+├── local/                # gitignored — where the CLI writes REAL data
+├── wrangler.toml         # Cloudflare config
+└── docs/
+    ├── DEPLOY.md         # 🚀 Full Cloudflare setup guide
+    └── screenshot.png
 ```
 
 ---
@@ -71,7 +93,7 @@ Because the site loads `data/people.json` with `fetch()`, browsers block that
 over the `file://` protocol — so serve it with any tiny static server:
 
 ```bash
-# Python (already installed on most machines)
+cd public
 python3 -m http.server 8000
 ```
 
@@ -79,13 +101,17 @@ Then open **http://localhost:8000**. That's it — the bundled sample family
 (the fictional *Bennett Family*) loads immediately.
 
 > Any static server works (`npx serve`, VS Code "Live Server", etc.). You only
-> need a server for local preview; on GitHub Pages it's already HTTP.
+> need a server for local preview; once deployed it's already HTTP.
+>
+> To run the **real** thing locally — password gate, upload page and all —
+> use `npm run dev` instead. See [docs/DEPLOY.md](docs/DEPLOY.md).
 
 ---
 
 ## 🧠 How it works
 
-Everything is generated from **`data/people.json`**. Each person is one record:
+Everything is generated from **one `people.json`** — served from private
+storage on Cloudflare, or from `public/data/people.json` otherwise. Each person is one record:
 
 ```json
 {
@@ -128,7 +154,7 @@ calculated by the code.
 
 You have two options.
 
-### Option A — Edit `data/people.json` by hand (simplest for developers)
+### Option A — Edit `public/data/people.json` by hand (simplest for developers)
 
 Open the file, copy a record, change the values, and make sure parent/spouse
 `id`s point at real people. Refresh the page. Done.
@@ -145,12 +171,21 @@ In short:
 1. The family fills a SeaTable form (link you share).
 2. You export the SeaTable base as a **`.dtable`** file (one ZIP containing all
    the data **and** the photos).
-3. Convert it into the website:
+3. Publish it, whichever way suits you:
+
+   **On Cloudflare (recommended)** — open `https://your-site/admin`, drop the
+   `.dtable` on the page, check the summary it shows you, press **Publish**.
+   The conversion runs in your browser; the data goes straight to private
+   storage and never touches git. Works from a phone.
+
+   **Offline / GitHub Pages** — run the CLI converter:
    ```bash
    node tools/dtable-to-json.js path/to/YourBase.dtable
    ```
-   This rewrites `data/people.json` and copies photos into `photos/`.
-4. Commit the changes (next section) — the live tree updates.
+   It writes `local/people.json` and `local/photos/`. `local/` is gitignored
+   and sits outside `public/`, so real data can't be committed or deployed by
+   accident. Copy it into `public/` yourself only if you actually intend the
+   tree to be public.
 
 > The website is **decoupled** from SeaTable: it only ever reads `people.json`.
 > Any tool that can produce that format works — swap the converter, keep the site.
@@ -159,11 +194,11 @@ In short:
 
 ## 🖼️ Photos
 
-Photos are plain image files in `photos/`, referenced by path from
+Photos are plain image files, referenced by path from
 `people.json` (e.g. `"photo": "photos/p7.jpg"`). If a person has no photo, a
 neutral grey silhouette is shown automatically. The SeaTable converter extracts
-and saves photos for you; if you're editing by hand, drop images into `photos/`
-and point each person's `photo` at them.
+and saves photos for you; if you're editing by hand, drop images into
+`public/photos/` and point each person's `photo` at them.
 
 ---
 
@@ -171,10 +206,10 @@ and point each person's `photo` at them.
 
 The whole visual design is controlled from **two** places:
 
-- **`js/config.js`** — card width/height, generation spacing, which fields show
+- **`public/js/config.js`** — card width/height, generation spacing, which fields show
   on a card, connector line colour/width, junction-dot size, and the
   marriage-ring badge. Change a value here → **every** card or line updates.
-- **`css/style.css`** — the colour palette lives in CSS variables at the top
+- **`public/css/style.css`** — the colour palette lives in CSS variables at the top
   (`:root { --accent: …; --ink: …; --line: … }`). Change the theme in one spot.
 
 There is exactly **one** card template and **one** connector renderer, so the
@@ -182,24 +217,53 @@ look stays consistent everywhere.
 
 ---
 
-## 🌐 Deploy free on GitHub Pages
+## 🌐 Deploying
+
+### Cloudflare Workers — private, with an upload page (recommended)
+
+Full guide: **[docs/DEPLOY.md](docs/DEPLOY.md)**. The short version:
+
+```bash
+npm install
+npx wrangler login
+npx wrangler r2 bucket create family-tree-data
+npx wrangler secret put SITE_PASSWORD      # family members type this to view
+npx wrangler secret put ADMIN_PASSWORD     # you type this to upload
+npm run deploy
+```
+
+What you get:
+
+- The whole site sits behind a **family password** — including the JSON and the
+  photos, so nothing is reachable by guessing a URL.
+- **`/admin`** lets you publish a new `.dtable` from any device. Publishing is
+  atomic, the last five uploads are kept, and rolling back is one click.
+- **`git push` redeploys the code** via GitHub Actions and **never touches your
+  data** — only the fictional sample tree is ever in the repo.
+
+### GitHub Pages — public, zero setup
 
 1. Push this repository to GitHub (`main` branch).
 2. Repo **Settings → Pages → Build and deployment → Source: Deploy from a
    branch**.
-3. Branch **`main`**, folder **`/ (root)`** → **Save**.
+3. Branch **`main`**, folder **`/public`** → **Save**.
 4. Your site is live at `https://<username>.github.io/<repo>/` within a minute.
 
-No account tiers, no billing, no expiry. To update the data later, replace
-`data/people.json` (and any photos) and push again.
+No account tiers, no billing, no expiry. **But everything you commit is public**
+— including phone numbers and addresses. Only use this for a tree you're happy
+for anyone to read.
 
 ---
 
 ## 🔧 The converter (`tools/dtable-to-json.js`)
 
 Turns a SeaTable `.dtable` export (or an already-unzipped folder) into
-`data/people.json` + `photos/`. Requires **Node 18+** and the `unzip` command
-(standard on Linux/macOS).
+`local/people.json` + `local/photos/`. Requires **Node 18+** and the `unzip`
+command (standard on Linux/macOS).
+
+Its conversion logic lives in `public/js/convert-core.js`, which the `/admin`
+upload page runs too — so uploading in the browser and converting on the
+command line produce byte-identical output.
 
 ```bash
 node tools/dtable-to-json.js  path/to/YourBase.dtable
@@ -219,6 +283,8 @@ decoded correctly.
 - **"The page is blank / unstyled."** You probably opened the file directly
   (`file://`) or the local server isn't running. Serve it (see *Quick start*)
   and hard-refresh (`Ctrl/Cmd + Shift + R`).
+- **"It still shows the Bennett family."** That's the sample fallback, shown
+  until something is published. Check `/admin`.
 - **Big trees (10–12 generations).** The tree can get very wide — use zoom/pan,
   plus the searchable **Members** list and profile pages to navigate.
 - **Marriage status per spouse** (divorced/widowed) is stored in `people.json`

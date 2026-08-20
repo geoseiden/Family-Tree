@@ -8,6 +8,14 @@ let PEOPLE = [];        // array of person records
 let BY_ID = {};         // id -> person
 let TREE_TITLE = "Family Tree";
 
+/* Where the data comes from:
+
+     • deployed  -> the Worker serves this URL out of private storage
+                    (R2/KV), never out of the deployed files.
+     • local     -> the fictional sample tree that ships in the repo.
+                    To preview REAL data locally, run `npm run dev` and
+                    upload your .dtable at http://localhost:8787/admin —
+                    same code path as production. */
 async function loadPeople() {
   const res = await fetch("data/people.json", { cache: "no-store" });
   if (!res.ok) throw new Error("Could not load data/people.json (" + res.status + ")");

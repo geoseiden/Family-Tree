@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Family Tree — Upload data</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .admin-wrap { max-width: 860px; margin: 28px auto 60px; padding: 0 20px; }
+    .panel {
+      background: var(--panel); border: 1px solid var(--card-border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 24px 26px; margin-bottom: 20px;
+    }
+    .panel h2 { margin: 0 0 6px; font-size: 17px; }
+    .panel p.hint { margin: 0 0 18px; color: var(--muted); font-size: 13.5px; line-height: 1.55; }
+
+    .drop {
+      border: 2px dashed var(--line); border-radius: 14px;
+      padding: 34px 20px; text-align: center; cursor: pointer;
+      background: var(--canvas); transition: border-color .15s, background .15s;
+    }
+    .drop:hover, .drop.over { border-color: var(--accent); background: var(--accent-soft); }
+    .drop svg { width: 34px; height: 34px; color: var(--accent); }
+    .drop .big { display: block; margin-top: 10px; font-weight: 600; font-size: 15px; }
+    .drop .small { display: block; margin-top: 4px; color: var(--muted); font-size: 13px; }
+
+    .fields { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 18px; }
+    .field { flex: 1 1 220px; }
+    .field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; }
+    .field input {
+      width: 100%; padding: 10px 12px; font-family: inherit; font-size: 14px;
+      color: var(--ink); background: #fbfcfe;
+      border: 1px solid var(--card-border); border-radius: 10px; outline: none;
+    }
+    .field input:focus { border-color: var(--accent); background: #fff; }
+
+    .btn-primary {
+      padding: 11px 20px; font-size: 14.5px; font-weight: 600; font-family: inherit;
+      color: #fff; background: var(--accent); border: 0; border-radius: 11px; cursor: pointer;
+    }
+    .btn-primary:disabled { opacity: .5; cursor: default; }
+    .btn-ghost {
+      padding: 7px 13px; font-size: 13px; font-family: inherit;
+      color: var(--ink); background: #fff;
+      border: 1px solid var(--card-border); border-radius: 9px; cursor: pointer;
+    }
+    .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+
+    .summary { display: flex; gap: 26px; flex-wrap: wrap; margin: 4px 0 18px; }
+    .stat .n { font-size: 26px; font-weight: 700; }
+    .stat .l { font-size: 12.5px; color: var(--muted); }
+
+    .bar { height: 8px; border-radius: 99px; background: var(--card-border); overflow: hidden; margin: 14px 0 8px; }
+    .bar > i { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
+    .status { font-size: 13.5px; color: var(--muted); }
+    .status.ok { color: #1e8e5a; }
+    .status.bad { color: #c0392b; }
+
+    .warn {
+      margin-top: 14px; padding: 12px 14px; border-radius: 11px;
+      background: #fff8e6; border: 1px solid #f2e2b8; color: #7a5c17;
+      font-size: 13px; line-height: 1.55;
+    }
+    .warn ul { margin: 6px 0 0; padding-left: 18px; }
+
+    details.diag { margin-top: 14px; font-size: 13px; color: var(--muted); }
+    details.diag pre {
+      background: var(--canvas); border: 1px solid var(--card-border);
+      border-radius: 10px; padding: 12px; overflow-x: auto; font-size: 12px;
+      color: var(--ink);
+    }
+
+    table.versions { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    table.versions th {
+      text-align: left; font-weight: 600; color: var(--muted); font-size: 12px;
+      text-transform: uppercase; letter-spacing: .04em;
+      padding: 0 10px 8px 0; border-bottom: 1px solid var(--card-border);
+    }
+    table.versions td { padding: 10px 10px 10px 0; border-bottom: 1px solid var(--card-border); }
+    table.versions tr:last-child td { border-bottom: 0; }
+    .pill {
+      display: inline-block; padding: 2px 9px; border-radius: 99px;
+      background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 600;
+    }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22V8"/><circle cx="12" cy="5" r="3"/>
+        <path d="M5 22v-4a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v4"/>
+        <circle cx="5" cy="20" r="2"/><circle cx="19" cy="20" r="2"/>
+      </svg>
+      <span class="brand-name">Family Tree</span>
+    </div>
+    <nav class="tabs">
+      <a class="tab" href="index.html">Overview</a>
+      <a class="tab" href="list.html">Members</a>
+      <a class="tab active" href="/admin">Upload</a>
+    </nav>
+    <div class="top-right">
+      <a class="btn-ghost" href="/logout">Sign out</a>
+    </div>
+  </header>
+
+  <div class="admin-wrap">
+
+    <!-- ---------------- upload ---------------- -->
+    <section class="panel">
+      <h2>Upload a SeaTable export</h2>
+      <p class="hint">
+        Export your base from SeaTable (<strong>base menu → Export → Export as DTABLE</strong>)
+        and drop the <code>.dtable</code> file here. It is read and converted
+        <strong>inside this browser</strong> — only the finished tree and its photos are
+        sent to the server, and nothing ever reaches GitHub.
+      </p>
+
+      <div class="drop" id="drop" tabindex="0" role="button" aria-label="Choose a .dtable file">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="M7 10l5-5 5 5"/><path d="M12 5v14"/>
+        </svg>
+        <span class="big" id="drop-title">Choose a .dtable file, or drop it here</span>
+        <span class="small" id="drop-sub">Nothing is uploaded until you press Publish.</span>
+      </div>
+      <input type="file" id="file" accept=".dtable,.zip" class="hidden">
+
+      <div class="fields">
+        <div class="field">
+          <label for="title">Tree title (shown on the site)</label>
+          <input id="title" type="text" placeholder="Our Family Tree" value="Our Family Tree">
+        </div>
+        <div class="field">
+          <label for="table">Table name inside the base</label>
+          <input id="table" type="text" placeholder="People" value="People">
+        </div>
+      </div>
+    </section>
+
+    <!-- ---------------- preview + publish ---------------- -->
+    <section class="panel hidden" id="preview">
+      <h2>Ready to publish</h2>
+      <p class="hint" id="preview-file"></p>
+
+      <div class="summary">
+        <div class="stat"><div class="n" id="n-people">0</div><div class="l">people</div></div>
+        <div class="stat"><div class="n" id="n-photos">0</div><div class="l">photos</div></div>
+        <div class="stat"><div class="n" id="n-links">0</div><div class="l">relationships</div></div>
+        <div class="stat"><div class="n" id="n-size">0 B</div><div class="l">to upload</div></div>
+      </div>
+
+      <div id="warnings"></div>
+
+      <details class="diag">
+        <summary>Encoding check (first person decoded)</summary>
+        <pre id="diagnostic"></pre>
+      </details>
+
+      <div class="bar hidden" id="bar"><i id="bar-fill"></i></div>
+      <div class="status" id="status"></div>
+
+      <p style="margin-top:18px">
+        <button class="btn-primary" id="publish">Publish to the live site</button>
+      </p>
+    </section>
+
+    <!-- ---------------- what's live ---------------- -->
+    <section class="panel">
+      <h2>What's live right now</h2>
+      <p class="hint" id="current-line">Loading…</p>
+      <table class="versions hidden" id="versions">
+        <thead>
+          <tr><th>Uploaded</th><th>Contents</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+      <p style="margin-top:16px">
+        <a class="btn-ghost" href="/api/admin/download">Download a backup of people.json</a>
+      </p>
+    </section>
+
+  </div>
+
+  <script src="js/unzip.js"></script>
+  <script src="js/convert-core.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

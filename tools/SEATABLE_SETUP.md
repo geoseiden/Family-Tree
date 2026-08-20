@@ -1,8 +1,9 @@
 # SeaTable setup (data entry for the family tree)
 
 The family enters data through a **SeaTable form**; you pull it into the website
-with `tools/seatable-to-json.js`. SeaTable's free plan (10,000 rows) is plenty.
-You do this setup once; the family only ever uses the form link.
+by exporting the base and uploading that file. SeaTable's free plan (10,000
+rows) is plenty. You do this setup once; the family only ever uses the form
+link.
 
 ---
 
@@ -64,7 +65,29 @@ nothing in the pipeline is tied to SeaTable's servers.
 
 ---
 
-## 4. Convert the export into the site
+## 4. Publish the export
+
+### If the site is on Cloudflare (recommended)
+
+1. Open **`https://your-site/admin`** and sign in with the admin password.
+2. Drag the `.dtable` file onto the page.
+3. It is unzipped and converted **in your browser**, then shows you what it
+   found — people, photos, relationships, and any warnings — *before* anything
+   is sent.
+4. Press **Publish to the live site**.
+
+That's the whole loop. Nothing to install, nothing to commit, and it works from
+a phone. Publishing is atomic, so the tree is never half-updated, and the last
+five uploads stay available to roll back to.
+
+Re-run it any time the family adds people: export a fresh `.dtable`, drop it on
+`/admin`, publish.
+
+> **Check the "Encoding check" panel** the first time. If Father/Mother/Spouses
+> come back empty for someone who *does* have relatives, send that panel's
+> contents to the developer so the link decoder can be matched to your export.
+
+### Offline alternative (command line)
 
 From the project folder (Node 18+; needs the `unzip` command, standard on
 Linux/macOS):
@@ -77,21 +100,12 @@ node tools/dtable-to-json.js  path/to/YourBase.dtable
 (You can also unzip the file yourself and pass the **folder** instead of the
 `.dtable`.)
 
-This rewrites `data/people.json` and copies each photo into `photos/`. The script
-prints a short "first-row encoding check" — if Father/Mother/Spouses show up as
-`undefined` for a person who *does* have relatives, paste that output to the
-developer so the link decoder can be matched to your export exactly.
+This writes `local/people.json` and `local/photos/` — a gitignored folder
+outside `public/`, so real family data can't be committed or deployed by
+mistake. It prints the same "first-row encoding check".
 
-Then publish by committing:
-
-```bash
-git add data/people.json photos
-git commit -m "Update family data"
-git push
-```
-
-Re-run any time the family adds people: export a fresh `.dtable`, run the
-converter, commit.
+It runs the identical conversion code as the upload page
+(`public/js/convert-core.js`), so both produce the same output.
 
 ---
 
@@ -108,4 +122,7 @@ converter, commit.
   (it shows initials).
 - **Nothing is tied to SeaTable.** The website is built only from the export file.
   If you ever switch tools (Airtable/Baserow export the same way), only the small
-  converter changes — the site and the `data/people.json` format stay identical.
+  converter changes — the site and the `people.json` format stay identical.
+- **Privacy.** On the Cloudflare setup the whole site sits behind a family
+  password, and the data lives in private storage that the git repo never sees.
+  See [../docs/DEPLOY.md](../docs/DEPLOY.md).

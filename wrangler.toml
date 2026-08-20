@@ -1,0 +1,46 @@
+# ============================================================
+# Cloudflare Workers configuration.
+#
+# The site's code is deployed from this repo; the family's actual
+# data lives in the R2 bucket below and is never part of a deploy.
+# Deploying therefore cannot overwrite or lose your data.
+#
+# Secrets are NOT set here — they'd end up on GitHub. Set them once
+# with:
+#     npx wrangler secret put SITE_PASSWORD
+#     npx wrangler secret put ADMIN_PASSWORD
+# ============================================================
+
+name = "family-tree"
+main = "worker/index.js"
+compatibility_date = "2025-01-01"
+
+# public/ is the ONLY directory ever served. Keeping it separate from the
+# repo root is deliberate: .git, node_modules, wrangler.toml, .dev.vars and
+# any stray .dtable simply are not inside it, so they cannot be published
+# by accident.
+#
+# run_worker_first puts the Worker in front of every request, which is what
+# lets the password gate cover the static HTML too.
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = true
+
+# ---- Storage: R2 (the default) -----------------------------------
+# Create it once with:  npx wrangler r2 bucket create family-tree-data
+[[r2_buckets]]
+binding = "FT_BUCKET"
+bucket_name = "family-tree-data"
+
+# ---- Storage: Workers KV (the no-credit-card alternative) ---------
+# To switch: comment out the [[r2_buckets]] block above, uncomment this
+# one, and paste the id printed by:
+#     npx wrangler kv namespace create FT_DATA
+# Nothing else in the code changes — worker/storage.js handles both.
+# Note KV caps a single photo at 25 MB and allows 1000 writes/day on
+# the free plan (one upload = one write per photo).
+#
+# [[kv_namespaces]]
+# binding = "FT_KV"
+# id = "paste-the-id-here"
