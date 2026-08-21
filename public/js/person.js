@@ -87,15 +87,15 @@ function render(p) {
 
 async function initPerson() {
   try {
-    await loadPeople();
-    document.querySelectorAll(".brand-name").forEach(b => b.textContent = TREE_TITLE);
+    await Promise.all([loadPeople(), loadBranding()]);
+    applyBranding(TREE_TITLE, "Profile");
     const p = getPerson(qparam("id"));
     if (!p) {
       document.getElementById("profile").innerHTML =
         `<div class="empty">Person not found. <a href="list.html">Back to list</a></div>`;
       return;
     }
-    document.title = p.name + " — Family Tree";
+    document.title = `${p.name} — ${brandingTitle(TREE_TITLE)}`;
     render(p);
   } catch (err) {
     document.getElementById("profile").innerHTML = `<div class="empty">${err.message}</div>`;

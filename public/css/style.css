@@ -1,5 +1,18 @@
 /* ===========================================================
-   style.css — modern light family-tree theme
+   style.css — modern family-tree theme, light and dark
+
+   Every colour in the site comes from a token below. There are
+   three copies of the token set:
+
+     :root                                  -> light (the default)
+     @media (prefers-color-scheme: dark)    -> dark, for people who
+                                               never touch the toggle
+     :root[data-theme="dark"] / ="light"    -> the explicit choice
+                                               made with the toggle
+
+   js/theme.js stamps data-theme on <html>, so the toggle always
+   wins over the system setting. Nothing else in the site needs
+   to know which theme is on.
    =========================================================== */
 
 :root {
@@ -10,13 +23,108 @@
   --muted: #8a93a8;        /* dates / secondary */
   --line: #cdd8ea;         /* connection lines */
   --card-border: #e8edf5;
+  --card-border-hover: #cfd8ec;
   --accent: #5b6cf0;       /* indigo */
   --accent-soft: #eef1fe;
+  --accent-ink: #ffffff;   /* text on top of --accent */
   --dot: #9fb2d0;
   --ring: #7c8db3;
+
+  --avatar-bg: #eaeef6;    /* photo placeholder disc */
+  --avatar-ink: #aeb9cd;   /* the silhouette inside it */
+  --badge-ink: #b7c1d6;    /* little member icon on a card */
+  --chip-bg: #dfe5f0;      /* signed-in user chip */
+  --chip-ink: #9aa6bd;
+
+  --field-bg: #fbfcfe;     /* inputs at rest */
+  --field-bg-focus: #ffffff;
+
+  --ok: #1e8e5a;
+  --danger: #c0392b;
+  --warn-bg: #fff8e6;
+  --warn-border: #f2e2b8;
+  --warn-ink: #7a5c17;
+
   --shadow: 0 4px 16px rgba(30, 45, 80, 0.07);
   --shadow-hover: 0 10px 26px rgba(30, 45, 80, 0.16);
   --radius: 16px;
+
+  color-scheme: light;
+}
+
+/* dark tokens, written once and referenced twice */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f131c;
+    --canvas: #0b0e15;
+    --panel: #171c27;
+    --ink: #e7ecf7;
+    --muted: #8b95ab;
+    --line: #35415c;
+    --card-border: #262d3d;
+    --card-border-hover: #3a4459;
+    --accent: #8091ff;
+    --accent-soft: #232a45;
+    --accent-ink: #10131c;
+    --dot: #4c5c80;
+    --ring: #93a2c6;
+
+    --avatar-bg: #232b3a;
+    --avatar-ink: #5f6c88;
+    --badge-ink: #566179;
+    --chip-bg: #232b3a;
+    --chip-ink: #7c88a3;
+
+    --field-bg: #111621;
+    --field-bg-focus: #0d111a;
+
+    --ok: #46c98c;
+    --danger: #ff7d6e;
+    --warn-bg: #2a2313;
+    --warn-border: #4a3d1c;
+    --warn-ink: #e6cf92;
+
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
+    --shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.5);
+
+    color-scheme: dark;
+  }
+}
+
+:root[data-theme="dark"] {
+  --bg: #0f131c;
+  --canvas: #0b0e15;
+  --panel: #171c27;
+  --ink: #e7ecf7;
+  --muted: #8b95ab;
+  --line: #35415c;
+  --card-border: #262d3d;
+  --card-border-hover: #3a4459;
+  --accent: #8091ff;
+  --accent-soft: #232a45;
+  --accent-ink: #10131c;
+  --dot: #4c5c80;
+  --ring: #93a2c6;
+
+  --avatar-bg: #232b3a;
+  --avatar-ink: #5f6c88;
+  --badge-ink: #566179;
+  --chip-bg: #232b3a;
+  --chip-ink: #7c88a3;
+
+  --field-bg: #111621;
+  --field-bg-focus: #0d111a;
+
+  --ok: #46c98c;
+  --danger: #ff7d6e;
+  --warn-bg: #2a2313;
+  --warn-border: #4a3d1c;
+  --warn-ink: #e6cf92;
+
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
+  --shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.5);
+
+  color-scheme: dark;
 }
 
 * { box-sizing: border-box; }
@@ -41,6 +149,8 @@ a:hover { text-decoration: none; }
 }
 .brand { display: flex; align-items: center; gap: 10px; }
 .brand .logo { width: 30px; height: 30px; color: var(--accent); flex: none; }
+/* a family's own uploaded logo replaces the built-in svg */
+.brand img.logo { border-radius: 8px; object-fit: contain; }
 .brand .brand-name { font-weight: 700; font-size: 19px; color: var(--ink); letter-spacing: .2px; }
 
 .tabs { display: flex; align-items: center; gap: 6px; height: 100%; }
@@ -71,10 +181,20 @@ a:hover { text-decoration: none; }
 .icon-btn svg { width: 18px; height: 18px; }
 .user-chip {
   width: 40px; height: 40px; border-radius: 50%;
-  background: #dfe5f0; color: #9aa6bd;
+  background: var(--chip-bg); color: var(--chip-ink);
   display: flex; align-items: center; justify-content: center; flex: none;
 }
 .user-chip svg { width: 22px; height: 22px; }
+
+/* ---------------- light / dark toggle ---------------- */
+/* One button, two icons: show whichever theme the click leads to. */
+.theme-toggle .i-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .i-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .i-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .i-sun { display: block; }
+  :root:not([data-theme="light"]) .theme-toggle .i-moon { display: none; }
+}
 
 @media (max-width: 820px) {
   .tabs { display: none; }
@@ -91,7 +211,7 @@ a:hover { text-decoration: none; }
 .btn:hover { background: var(--bg); box-shadow: var(--shadow-hover); }
 .btn:active { transform: scale(.95); }
 .btn svg { width: 16px; height: 16px; }
-.btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
 
 /* =========================================================
    TREE PAGE
@@ -119,6 +239,13 @@ a:hover { text-decoration: none; }
 .tree-top-right .tool:active { transform: scale(.92); }
 .tree-top-right .tool svg { width: 18px; height: 18px; }
 
+/* connection lines — themed from CSS so switching theme needs no redraw.
+   A real colour in CONFIG.connectors overrides these as an attribute. */
+.connectors line { stroke: var(--line); }
+.connectors .junction { fill: var(--dot); }
+.connectors .marriage-bg { fill: var(--panel); stroke: var(--card-border); }
+.connectors .marriage-ring { stroke: var(--ring); }
+
 /* node cards (rendered in SVG foreignObject) */
 .node-card {
   position: relative;
@@ -132,18 +259,18 @@ a:hover { text-decoration: none; }
   cursor: pointer;
   transition: transform .1s ease, box-shadow .1s ease, border-color .1s ease;
 }
-.node-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: #cfd8ec; }
+.node-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); border-color: var(--card-border-hover); }
 
-.card-badge { position: absolute; top: 10px; right: 10px; color: #b7c1d6; }
+.card-badge { position: absolute; top: 10px; right: 10px; color: var(--badge-ink); }
 .card-badge svg { width: 15px; height: 15px; display: block; }
 
 .avatar-ring {
   width: 62px; height: 62px; border-radius: 50%;
-  background: #eaeef6; display: flex; align-items: center; justify-content: center;
+  background: var(--avatar-bg); display: flex; align-items: center; justify-content: center;
   overflow: hidden; flex: none;
 }
 .node-photo { width: 100%; height: 100%; object-fit: cover; }
-.node-silhouette svg { width: 36px; height: 36px; fill: #aeb9cd; }
+.node-silhouette svg { width: 36px; height: 36px; fill: var(--avatar-ink); }
 
 .node-name { font-weight: 700; font-size: 14px; color: var(--ink); text-align: center; margin-top: 9px; line-height: 1.15; }
 .node-dates { font-size: 12px; color: var(--muted); text-align: center; margin-top: 4px; }
@@ -172,10 +299,10 @@ a:hover { text-decoration: none; }
 .person-card:hover { box-shadow: var(--shadow-hover); }
 .person-card .avatar, .person-card .avatar-i {
   width: 56px; height: 56px; border-radius: 50%; flex: none;
-  background: #eaeef6; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: var(--avatar-bg); display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
 .person-card .avatar { object-fit: cover; }
-.person-card .avatar-i svg { width: 32px; height: 32px; fill: #aeb9cd; }
+.person-card .avatar-i svg { width: 32px; height: 32px; fill: var(--avatar-ink); }
 .person-card .pc-name { font-weight: 700; font-size: 15px; color: var(--ink); }
 .person-card .pc-meta { font-size: 12.5px; color: var(--muted); margin-top: 3px; }
 .empty { color: var(--muted); padding: 44px; text-align: center; }
@@ -188,10 +315,10 @@ a:hover { text-decoration: none; }
 }
 .profile-head .big-photo, .profile-head .big-initials {
   width: 120px; height: 120px; border-radius: 20px; flex: none;
-  background: #eaeef6; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: var(--avatar-bg); display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
 .profile-head .big-photo { object-fit: cover; }
-.profile-head .big-initials svg { width: 64px; height: 64px; fill: #aeb9cd; }
+.profile-head .big-initials svg { width: 64px; height: 64px; fill: var(--avatar-ink); }
 .profile-head h1 { margin: 0 0 5px; font-size: 27px; color: var(--ink); }
 .profile-head .sub { color: var(--muted); }
 .badge {
@@ -215,7 +342,7 @@ a:hover { text-decoration: none; }
 .rel-chip:hover { box-shadow: var(--shadow-hover); }
 .rel-chip .mini, .rel-chip .mini-i {
   width: 32px; height: 32px; border-radius: 50%; flex: none;
-  background: #eaeef6; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background: var(--avatar-bg); display: flex; align-items: center; justify-content: center; overflow: hidden;
 }
 .rel-chip .mini { object-fit: cover; }
-.rel-chip .mini-i svg { width: 19px; height: 19px; fill: #aeb9cd; }
+.rel-chip .mini-i svg { width: 19px; height: 19px; fill: var(--avatar-ink); }

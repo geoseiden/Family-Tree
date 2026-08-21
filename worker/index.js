@@ -18,7 +18,10 @@
    is what lets the password gate cover static files too.
    ============================================================ */
 
-import { createStore, readCurrent, writeCurrent, listVersions, deleteVersion } from "./storage.js";
+import {
+  createStore, readCurrent, writeCurrent, listVersions, deleteVersion,
+  readSettings, writeSettings, LOGO_KEY,
+} from "./storage.js";
 import {
   authenticate, scopeForPassword, makeToken,
   sessionCookie, clearedCookie,
@@ -26,6 +29,15 @@ import {
 
 /** how many old uploads to keep around for rollback */
 const KEEP_VERSIONS = 5;
+
+/** the biggest logo we will accept — a top-bar icon, not a poster */
+const MAX_LOGO_BYTES = 2 * 1024 * 1024;
+
+/** image types allowed for the logo */
+const LOGO_TYPES = {
+  "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp",
+  "image/gif": "gif", "image/svg+xml": "svg",
+};
 
 /** paths reachable without a session */
 const PUBLIC_PATHS = new Set(["/login", "/logout", "/login.html"]);
@@ -80,6 +92,8 @@ async function route(request, env, ctx) {
   }
 
   // ---- the private data ----
+  if (path === "/api/settings") return serveSettings(env);
+  if (path === "/branding/logo") return serveLogo(request, env);
   if (path === "/data/people.json") return servePeople(request, env);
   if (path.startsWith("/photos/")) return servePhoto(request, env, path.slice("/photos/".length));
 
@@ -161,6 +175,44 @@ async function handleLogin(request, env) {
     return json({ ok: true, scope, next: target }, 200, { "Set-Cookie": cookie });
   }
   return new Response(null, { status: 302, headers: { Location: target, "Set-Cookie": cookie } });
+}
+
+/* ------------------------------------------------ serving the branding */
+
+/* The family name and logo, for the top bar of every page. Readable by
+   anyone already signed in — it is not the data, just the letterhead. */
+async function serveSettings(env) {
+  const settings = await readSettings(createStore(env));
+  return json({
+    title: settings.title || "",
+    // the ?v= stamp is what makes a newly uploaded logo appear at once
+    logo: settings.logo ? `/branding/logo?v=${encodeURIComponent(settings.logo.updatedAt || "1")}` : null,
+  }, 200, { "Cache-Control": "private, no-cache" });
+}
+
+async function serveLogo(request, env) {
+  const store = createStore(env);
+  const settings = await readSettings(store);
+  if (!settings.logo) return new Response("Not found", { status: 404 });
+
+  const obj = await store.get(LOGO_KEY);
+  if (!obj) return new Response("Not found", { status: 404 });
+
+  const etag = `"logo-${settings.logo.updatedAt || "1"}"`;
+  if (request.headers.get("If-None-Match") === etag) {
+    return new Response(null, { status: 304, headers: { ETag: etag } });
+  }
+  return new Response(obj.body, {
+    headers: {
+      "Content-Type": settings.logo.contentType || obj.contentType,
+      "Cache-Control": "private, max-age=86400",
+      "X-Robots-Tag": "noindex, nofollow",
+      // an SVG opened directly is a document, not just an image — sandbox it
+      "Content-Security-Policy": "sandbox; default-src 'none'",
+      "X-Content-Type-Options": "nosniff",
+      ETag: etag,
+    },
+  });
 }
 
 /* ---------------------------------------------------- serving the data */
@@ -312,6 +364,57 @@ async function adminApi(request, env, url) {
 
     await writeCurrent(store, { version: id, publishedAt: new Date().toISOString(), stats });
     return json({ ok: true, version: id });
+  }
+
+  // GET /api/admin/settings -> what the top bar currently shows
+  if (path === "settings" && method === "GET") {
+    const settings = await readSettings(store, { fresh: true });
+    return json({
+      title: settings.title || "",
+      logo: settings.logo
+        ? { url: `/branding/logo?v=${encodeURIComponent(settings.logo.updatedAt || "1")}`,
+            contentType: settings.logo.contentType, bytes: settings.logo.bytes,
+            updatedAt: settings.logo.updatedAt }
+        : null,
+    });
+  }
+
+  // PUT /api/admin/settings  { title }  -> rename the tree
+  if (path === "settings" && method === "PUT") {
+    const body = await request.json().catch(() => ({}));
+    const title = String(body.title ?? "").trim().replace(/\s+/g, " ").slice(0, 80);
+    const settings = await readSettings(store, { fresh: true });
+    await writeSettings(store, { ...settings, title, updatedAt: new Date().toISOString() });
+    return json({ ok: true, title });
+  }
+
+  // PUT /api/admin/logo  (the image bytes) -> set the logo
+  if (path === "logo" && method === "PUT") {
+    const type = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    if (!LOGO_TYPES[type]) {
+      return json({ error: `A logo must be a PNG, JPEG, WebP, GIF or SVG — got "${type || "nothing"}".` }, 400);
+    }
+    const bytes = await request.arrayBuffer();
+    if (!bytes.byteLength) return json({ error: "The logo file was empty." }, 400);
+    if (bytes.byteLength > MAX_LOGO_BYTES) {
+      return json({ error: `That logo is ${(bytes.byteLength / 1048576).toFixed(1)} MB — keep it under 2 MB.` }, 413);
+    }
+    await store.put(LOGO_KEY, bytes, type);
+    const settings = await readSettings(store, { fresh: true });
+    const updatedAt = new Date().toISOString();
+    await writeSettings(store, {
+      ...settings, updatedAt,
+      logo: { contentType: type, bytes: bytes.byteLength, updatedAt },
+    });
+    return json({ ok: true, bytes: bytes.byteLength, url: `/branding/logo?v=${encodeURIComponent(updatedAt)}` });
+  }
+
+  // DELETE /api/admin/logo -> back to the built-in tree icon
+  if (path === "logo" && method === "DELETE") {
+    const settings = await readSettings(store, { fresh: true });
+    await store.delete([LOGO_KEY]);
+    await writeSettings(store, { ...settings, logo: null, updatedAt: new Date().toISOString() });
+    return json({ ok: true });
   }
 
   // GET /api/admin/download -> the live people.json, for a local backup

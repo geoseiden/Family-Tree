@@ -29,11 +29,13 @@ const CONFIG = {
   },
 
   // ---- global CONNECTION-LINE design ----
+  // "auto" = take the colour from the light/dark theme in css/style.css.
+  // Put a real colour here instead to pin it in both themes.
   connectors: {
-    spouse: { color: "#cdd8ea", width: 2 },   // spouse ↔ spouse
-    parent: { color: "#cdd8ea", width: 2 },   // parent → child
-    dot: { color: "#9fb2d0", r: 3.5 },        // junction dots on the lines
-    marriage: { ring: "#7c8db3", bg: "#ffffff", r: 13 }, // interlocking-rings badge
+    spouse: { color: "auto", width: 2 },      // spouse ↔ spouse
+    parent: { color: "auto", width: 2 },      // parent → child
+    dot: { color: "auto", r: 3.5 },           // junction dots on the lines
+    marriage: { ring: "auto", bg: "auto", r: 13 }, // interlocking-rings badge
   },
 
   // ---- what the tree shows when the page FIRST opens ----

@@ -5,6 +5,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Members — Family Tree</title>
   <link rel="stylesheet" href="css/style.css">
+  <!-- Paint the saved theme before the first frame, so switching pages
+       never flashes the other theme. -->
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("ft-theme");
+        if (t !== "light" && t !== "dark") {
+          t = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.setAttribute("data-theme", t);
+      } catch (e) {}
+    })();
+  </script>
 </head>
 <body>
   <header class="topbar">
@@ -21,6 +34,7 @@
       <a class="tab active" href="list.html">Members</a>
     </nav>
     <div class="top-right">
+      <span class="theme-slot"></span>
       <div class="user-chip">
         <svg viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="8.2" r="4.2"/><path d="M3.8 20.5c0-4.3 3.9-6.6 8.2-6.6s8.2 2.3 8.2 6.6z"/></svg>
       </div>
@@ -38,7 +52,9 @@
     <div id="grid" class="card-grid"></div>
   </div>
 
+  <script src="js/theme.js"></script>
   <script src="js/data.js"></script>
+  <script src="js/branding.js"></script>
   <script src="js/list.js"></script>
   <script>initList();</script>
 </body>

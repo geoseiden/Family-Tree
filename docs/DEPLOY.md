@@ -91,6 +91,21 @@ Go to **`https://your-url/admin`**, sign in with the *admin* password, and drop
 your SeaTable `.dtable` export on the page. See
 [Uploading data](#uploading-data) below.
 
+### 6. Name it, and give it a logo
+
+The first panel on `/admin` — **Name and logo** — sets what every page shows in
+its top-left corner.
+
+- **Family tree name** replaces "Family Tree" in the top bar, in the browser tab
+  title, and on every profile page.
+- **Logo** replaces the built-in tree icon and becomes the tab icon too. A
+  square PNG or SVG is best; the limit is 2 MB. **Remove** puts the built-in
+  icon back.
+
+Both are stored under their own key in the bucket, *outside* the versioned
+uploads — so they apply the instant you press **Save**, and neither the next
+upload nor a rollback disturbs them.
+
 ---
 
 ## Uploading data

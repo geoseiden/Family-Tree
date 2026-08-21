@@ -64,7 +64,7 @@ async function handleFile(file) {
     const result = FTConvert.convert({
       data,
       tableName: $("table").value.trim() || "People",
-      title: $("title").value.trim() || "Our Family Tree",
+      title: brandingTitle("Our Family Tree"),
       findPhoto: (base) => photoIndex.get(base) || null,
     });
 
@@ -189,6 +189,123 @@ async function pool(items, limit, worker) {
   await Promise.all(runners);
 }
 
+
+/* ============================================================
+   name + logo
+
+   These are site settings, not tree data: they live under their
+   own key in storage, apply the moment they are saved, and are
+   untouched by uploads and rollbacks.
+   ============================================================ */
+
+const logoBox = $("logo-box");
+const logoFile = $("logo-file");
+let logoPresent = false;   // is a custom logo currently set?
+
+function showLogo(url) {
+  logoPresent = !!url;
+  const img = $("logo-img"), ph = $("logo-placeholder");
+  if (url) {
+    img.src = url;
+    img.classList.remove("hidden");
+    ph.classList.add("hidden");
+  } else {
+    img.removeAttribute("src");
+    img.classList.add("hidden");
+    ph.classList.remove("hidden");
+  }
+  $("logo-remove").classList.toggle("hidden", !url);
+}
+
+function identityStatus(text, kind = "") {
+  const el = $("identity-status");
+  el.className = "status" + (kind ? " " + kind : "");
+  el.textContent = text;
+}
+
+async function loadIdentity() {
+  try {
+    const s = await api("GET", "/api/admin/settings");
+    $("site-title").value = s.title || "";
+    showLogo(s.logo ? s.logo.url : null);
+  } catch (err) {
+    identityStatus(err.message, "bad");
+  }
+}
+
+/* repaint this page's own top bar, so a rename is visible immediately */
+async function refreshTopBar() {
+  await loadBranding();
+  applyBranding("Family Tree", "Upload");
+}
+
+$("save-identity").addEventListener("click", async () => {
+  const btn = $("save-identity");
+  btn.disabled = true;
+  identityStatus("Saving…");
+  try {
+    await api("PUT", "/api/admin/settings", { title: $("site-title").value });
+    await refreshTopBar();
+    identityStatus("Saved — every page shows this name now.", "ok");
+  } catch (err) {
+    identityStatus(err.message, "bad");
+  }
+  btn.disabled = false;
+});
+
+$("logo-pick").addEventListener("click", () => logoFile.click());
+logoBox.addEventListener("click", () => logoFile.click());
+logoBox.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" || e.key === " ") { e.preventDefault(); logoFile.click(); }
+});
+["dragenter", "dragover"].forEach(ev =>
+  logoBox.addEventListener(ev, (e) => { e.preventDefault(); logoBox.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev =>
+  logoBox.addEventListener(ev, (e) => { e.preventDefault(); logoBox.classList.remove("over"); }));
+logoBox.addEventListener("drop", (e) => {
+  const f = e.dataTransfer.files && e.dataTransfer.files[0];
+  if (f) uploadLogo(f);
+});
+logoFile.addEventListener("change", () => {
+  if (logoFile.files[0]) uploadLogo(logoFile.files[0]);
+});
+
+async function uploadLogo(file) {
+  if (!file.type.startsWith("image/")) {
+    identityStatus("That is not an image file.", "bad");
+    return;
+  }
+  identityStatus(`Uploading ${file.name}…`);
+  try {
+    const res = await fetch("/api/admin/logo", {
+      method: "PUT",
+      headers: { "Content-Type": file.type },
+      body: file,
+    });
+    if (!res.ok) throw new Error(await errorText(res, "the logo"));
+    const body = await res.json();
+    showLogo(body.url);
+    await refreshTopBar();
+    identityStatus(`Logo set (${fmtSize(body.bytes)}).`, "ok");
+  } catch (err) {
+    identityStatus(err.message, "bad");
+  }
+  logoFile.value = "";   // let the same file be picked again after a failure
+}
+
+$("logo-remove").addEventListener("click", async () => {
+  if (!logoPresent) return;
+  identityStatus("Removing…");
+  try {
+    await api("DELETE", "/api/admin/logo");
+    showLogo(null);
+    await refreshTopBar();
+    identityStatus("Back to the built-in tree icon.", "ok");
+  } catch (err) {
+    identityStatus(err.message, "bad");
+  }
+});
+
 /* ------------------------------------------------------- live status */
 
 async function loadStatus() {
@@ -227,6 +344,8 @@ async function loadStatus() {
           try {
             await api("POST", "/api/admin/activate", { id: v.id });
             await loadStatus();
+loadIdentity();
+refreshTopBar();
           } catch (err) {
             b.disabled = false;
             b.textContent = "Failed — retry";
@@ -292,3 +411,5 @@ function escapeHtml(s) {
 }
 
 loadStatus();
+loadIdentity();
+refreshTopBar();

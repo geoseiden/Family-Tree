@@ -11,6 +11,11 @@
      current                          -> { version, publishedAt, stats }
      versions/<id>/people.json        -> the converted data
      versions/<id>/photos/<file>      -> one object per photo
+     settings                         -> { title, logo, updatedAt }
+     branding/logo                    -> the uploaded logo image
+
+   `settings` sits OUTSIDE the versions: the family name and logo
+   are set on the admin page and survive every upload and rollback.
 
    Publishing is a pointer swap: a whole upload lands under a new
    version id, and only then does `current` start pointing at it.
@@ -162,4 +167,35 @@ export async function deleteVersion(store, id) {
   const objects = await store.list(`versions/${id}/`);
   if (objects.length) await store.delete(objects.map(o => o.key));
   return objects.length;
+}
+
+/* ------------------------------------------------------ site settings */
+
+/* The name and logo shown in the top bar. Read on every page view and
+   changed about once a year, so the same brief isolate-level cache the
+   `current` pointer uses applies here too. */
+const SETTINGS_KEY = "settings";
+export const LOGO_KEY = "branding/logo";
+
+const SETTINGS_TTL_MS = 10_000;
+let cachedSettings = { at: 0, value: null };
+
+export async function readSettings(store, { fresh = false } = {}) {
+  const now = Date.now();
+  if (!fresh && cachedSettings.value !== null && now - cachedSettings.at < SETTINGS_TTL_MS) {
+    return cachedSettings.value;
+  }
+  const obj = await store.get(SETTINGS_KEY);
+  let value = {};
+  if (obj) {
+    try { value = JSON.parse(await new Response(obj.body).text()) || {}; }
+    catch (_) { value = {}; }
+  }
+  cachedSettings = { at: now, value };
+  return value;
+}
+
+export async function writeSettings(store, settings) {
+  await store.put(SETTINGS_KEY, JSON.stringify(settings, null, 2), "application/json");
+  cachedSettings = { at: Date.now(), value: settings };
 }

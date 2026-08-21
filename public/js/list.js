@@ -44,8 +44,8 @@ function applyFilter(q) {
 
 async function initList() {
   try {
-    await loadPeople();
-    document.querySelectorAll(".brand-name").forEach(b => b.textContent = TREE_TITLE);
+    await Promise.all([loadPeople(), loadBranding()]);
+    applyBranding(TREE_TITLE, "Members");
     document.getElementById("count-sub").textContent = `${PEOPLE.length} people recorded`;
     const box = document.getElementById("search");
     // prefill from ?q= (header search on other pages links here)

@@ -184,11 +184,18 @@ function drawConnectors() {
   viewport.appendChild(g);
 }
 
+/* A colour of "auto" (the default) means "leave it to the stylesheet",
+   which is what lets the lines follow the light/dark theme with no
+   redraw. Any real colour in CONFIG is set as an attribute and wins. */
+function paint(el, attr, color) {
+  if (color && color !== "auto") el.setAttribute(attr, color);
+}
+
 function line(g, x1, y1, x2, y2, color, w) {
   const l = document.createElementNS(SVG_NS, "line");
   l.setAttribute("x1", x1); l.setAttribute("y1", y1);
   l.setAttribute("x2", x2); l.setAttribute("y2", y2);
-  l.setAttribute("stroke", color);
+  paint(l, "stroke", color);
   l.setAttribute("stroke-width", w);
   l.setAttribute("stroke-linecap", "round");
   g.appendChild(l);
@@ -198,24 +205,28 @@ function dot(g, x, y) {
   const D = CONFIG.connectors.dot;
   const c = document.createElementNS(SVG_NS, "circle");
   c.setAttribute("cx", x); c.setAttribute("cy", y); c.setAttribute("r", D.r);
-  c.setAttribute("fill", D.color);
+  c.setAttribute("class", "junction");
+  paint(c, "fill", D.color);
   g.appendChild(c);
 }
 
-/* two interlocking rings in a white badge — the marriage symbol */
+/* two interlocking rings on a card-coloured badge — the marriage symbol */
 function marriageBadge(g, x, y) {
   const M = CONFIG.connectors.marriage;
   const bg = document.createElementNS(SVG_NS, "circle");
   bg.setAttribute("cx", x); bg.setAttribute("cy", y); bg.setAttribute("r", M.r);
-  bg.setAttribute("fill", M.bg);
-  bg.setAttribute("stroke", "#e3e9f3"); bg.setAttribute("stroke-width", "1");
+  bg.setAttribute("class", "marriage-bg");
+  paint(bg, "fill", M.bg);
+  bg.setAttribute("stroke-width", "1");
   g.appendChild(bg);
   const off = 3.4, rr = 4.6;
   [-off, off].forEach(dx => {
     const r = document.createElementNS(SVG_NS, "circle");
     r.setAttribute("cx", x + dx); r.setAttribute("cy", y); r.setAttribute("r", rr);
     r.setAttribute("fill", "none");
-    r.setAttribute("stroke", M.ring); r.setAttribute("stroke-width", "1.6");
+    r.setAttribute("class", "marriage-ring");
+    paint(r, "stroke", M.ring);
+    r.setAttribute("stroke-width", "1.6");
     g.appendChild(r);
   });
 }
@@ -441,9 +452,8 @@ function zoomButton(factor) {
 
 async function initTree() {
   try {
-    await loadPeople();
-    document.querySelectorAll(".brand-name").forEach(b => b.textContent = TREE_TITLE);
-    document.title = TREE_TITLE;
+    await Promise.all([loadPeople(), loadBranding()]);
+    applyBranding(TREE_TITLE);
     setupPanZoom();
     buildTree();
     window.addEventListener("resize", () => applyTransform());
