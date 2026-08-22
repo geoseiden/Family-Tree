@@ -21,6 +21,7 @@
   </script>
   <style>
     .admin-wrap { max-width: 860px; margin: 28px auto 60px; padding: 0 20px; }
+    body.editing .admin-wrap { max-width: 1120px; }
     .panel {
       background: var(--panel); border: 1px solid var(--card-border);
       border-radius: var(--radius); box-shadow: var(--shadow);
@@ -111,6 +112,105 @@
     .logo-box .placeholder { width: 34px; height: 34px; color: var(--muted); }
     .logo-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
     .row-actions { display: flex; gap: 10px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+    /* ---- the two views ---- */
+    .viewtabs {
+      display: inline-flex; gap: 4px; margin: 0 0 20px;
+      background: var(--panel); border: 1px solid var(--card-border);
+      border-radius: 13px; padding: 5px; box-shadow: var(--shadow);
+    }
+    .viewtab {
+      padding: 9px 18px; border: 0; background: transparent; border-radius: 9px;
+      font-family: inherit; font-size: 14px; font-weight: 500; color: var(--muted); cursor: pointer;
+    }
+    .viewtab:hover { color: var(--ink); }
+    .viewtab.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+
+    /* ---- editor ---- */
+    .editor { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 22px; }
+    @media (max-width: 780px) { .editor { grid-template-columns: 1fr; } }
+
+    .ed-search {
+      width: 100%; padding: 9px 12px; font-family: inherit; font-size: 13.5px;
+      color: var(--ink); background: var(--field-bg);
+      border: 1px solid var(--card-border); border-radius: 10px; outline: none;
+    }
+    .ed-search:focus { border-color: var(--accent); }
+    .ed-list {
+      margin: 10px 0; max-height: 60vh; overflow-y: auto;
+      border: 1px solid var(--card-border); border-radius: 12px;
+    }
+    .ed-row {
+      display: flex; align-items: center; gap: 10px; width: 100%;
+      padding: 8px 11px; cursor: pointer; text-align: left;
+      background: transparent; border: 0; border-bottom: 1px solid var(--card-border);
+      font-family: inherit; color: var(--ink);
+    }
+    .ed-row:last-child { border-bottom: 0; }
+    .ed-row:hover { background: var(--bg); }
+    .ed-row.active { background: var(--accent-soft); }
+    .ed-row .av {
+      width: 32px; height: 32px; border-radius: 50%; flex: none; overflow: hidden;
+      background: var(--avatar-bg); display: flex; align-items: center; justify-content: center;
+    }
+    .ed-row .av img { width: 100%; height: 100%; object-fit: cover; }
+    .ed-row .av svg { width: 18px; height: 18px; fill: var(--avatar-ink); }
+    .ed-row .nm { font-size: 13.5px; font-weight: 600; line-height: 1.2; }
+    .ed-row .yr { font-size: 11.5px; color: var(--muted); }
+    .ed-empty { padding: 22px 12px; text-align: center; color: var(--muted); font-size: 13px; }
+
+    .ed-head { display: flex; gap: 18px; align-items: flex-start; margin-bottom: 18px; }
+    .ed-photo {
+      width: 108px; height: 108px; flex: none; border-radius: 16px; overflow: hidden;
+      border: 1px dashed var(--line); background: var(--canvas); cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .ed-photo:hover, .ed-photo.over { border-color: var(--accent); background: var(--accent-soft); }
+    .ed-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .ed-photo svg { width: 34px; height: 34px; fill: var(--avatar-ink); }
+    .ed-photo-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 9px; }
+
+    .ed-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(155px, 1fr)); gap: 13px; }
+    .ed-grid .wide { grid-column: 1 / -1; }
+    .ed-field label { display: block; font-size: 12.5px; color: var(--muted); margin-bottom: 5px; }
+    .ed-field input[type="text"], .ed-field input[type="date"],
+    .ed-field input[type="number"], .ed-field select {
+      width: 100%; padding: 10px 12px; font-family: inherit; font-size: 14px;
+      color: var(--ink); background: var(--field-bg);
+      border: 1px solid var(--card-border); border-radius: 10px; outline: none;
+    }
+    .ed-field input:focus, .ed-field select:focus { border-color: var(--accent); background: var(--field-bg-focus); }
+    .ed-check { display: flex; align-items: center; gap: 9px; font-size: 14px; margin-top: 22px; }
+    .ed-check input { width: 17px; height: 17px; accent-color: var(--accent); }
+
+    .ed-section { margin-top: 24px; }
+    .ed-section h3 {
+      font-size: 13px; text-transform: uppercase; letter-spacing: .05em;
+      color: var(--muted); margin: 0 0 11px; font-weight: 600;
+    }
+    .ed-spouses { display: flex; flex-direction: column; gap: 9px; margin-bottom: 11px; }
+    .ed-spouse {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      border: 1px solid var(--card-border); border-radius: 11px; padding: 8px 10px;
+    }
+    .ed-spouse .who { font-size: 14px; font-weight: 600; flex: 1 1 130px; }
+    .ed-spouse select {
+      padding: 6px 9px; font-family: inherit; font-size: 13px; color: var(--ink);
+      background: var(--field-bg); border: 1px solid var(--card-border); border-radius: 8px;
+    }
+    .ed-danger {
+      color: var(--danger); border-color: var(--danger); background: transparent;
+    }
+    .ed-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 26px; flex-wrap: wrap; }
+
+    #view-edit > .panel:last-of-type { padding-bottom: 86px; }
+    .savebar {
+      position: sticky; bottom: 14px; z-index: 15;
+      display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+      background: var(--panel); border: 1px solid var(--card-border);
+      border-radius: var(--radius); box-shadow: var(--shadow-hover);
+      padding: 13px 18px;
+    }
+    .savebar .grow { margin-left: auto; }
     .hidden { display: none !important; }
   </style>
 </head>
@@ -127,7 +227,7 @@
     <nav class="tabs">
       <a class="tab" href="index.html">Overview</a>
       <a class="tab" href="list.html">Members</a>
-      <a class="tab active" href="/admin">Upload</a>
+      <a class="tab active" href="/admin">Admin</a>
     </nav>
     <div class="top-right">
       <span class="theme-slot"></span>
@@ -136,6 +236,14 @@
   </header>
 
   <div class="admin-wrap">
+
+    <div class="viewtabs" role="tablist">
+      <button class="viewtab active" type="button" data-view="import" role="tab">Import data</button>
+      <button class="viewtab" type="button" data-view="edit" role="tab">Edit people</button>
+    </div>
+
+    <!-- ==================== VIEW 1 — import ==================== -->
+    <div id="view-import">
 
     <!-- ---------------- name + logo ---------------- -->
     <section class="panel">
@@ -249,6 +357,42 @@
       </p>
     </section>
 
+    </div><!-- /view-import -->
+
+    <!-- ==================== VIEW 2 — edit ==================== -->
+    <div id="view-edit" class="hidden">
+
+      <section class="panel">
+        <h2>Edit the tree</h2>
+        <p class="hint">
+          Correct a date, add a newborn, attach a photo. Edits are held in this page
+          until you press <strong>Save changes</strong> — then they go straight to the
+          live tree. Unlike an import this rewrites the published version in place,
+          so there is no roll-back for an edit: take a
+          <a href="/api/admin/download">backup</a> first if you are making big changes.
+        </p>
+
+        <p class="hint" id="ed-loading">Loading the live tree…</p>
+
+        <div class="editor hidden" id="ed-body">
+          <aside>
+            <input type="text" class="ed-search" id="ed-search" placeholder="Search people…">
+            <div class="ed-list" id="ed-list"></div>
+            <button class="btn-ghost" type="button" id="ed-add">+ Add a person</button>
+          </aside>
+          <div id="ed-form"></div>
+        </div>
+      </section>
+
+      <div class="savebar" id="ed-savebar">
+        <strong id="ed-dirty">No unsaved changes</strong>
+        <span class="status" id="ed-status"></span>
+        <button class="btn-primary grow" type="button" id="ed-save" disabled>Save changes</button>
+      </div>
+
+      <input type="file" id="ed-photo-file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden">
+    </div><!-- /view-edit -->
+
   </div>
 
   <script src="js/theme.js"></script>
@@ -256,5 +400,6 @@
   <script src="js/unzip.js"></script>
   <script src="js/convert-core.js"></script>
   <script src="js/admin.js"></script>
+  <script src="js/admin-edit.js"></script>
 </body>
 </html>

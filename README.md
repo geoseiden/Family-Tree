@@ -35,6 +35,9 @@ form, while the site itself stays simple, fast, and self-contained.
   top bar that is remembered on that device.
 - **Your own name and logo** — set them on `/admin`; they apply instantly to
   every page and survive uploads and rollbacks (Cloudflare deployments).
+- **An admin console with two views** — *Import data* replaces the whole tree
+  from a SeaTable export; *Edit people* fixes one record at a time, adds a
+  newborn, or attaches a photo, with no export round-trip.
 - **Photos**, dates, profession, blood group, address, phone — all optional.
 - **One JSON file** is the single source of truth.
 - **Modular design** — restyle every card and connector from one config file.
@@ -62,7 +65,7 @@ deploy to Cloudflare. The Worker itself is three small ES modules.
 │   ├── list.html         #    Searchable member list
 │   ├── person.html       #    Individual profile page (person.html?id=…)
 │   ├── login.html        #    Password gate (self-contained, no dependencies)
-│   ├── admin.html        #    Upload page — drop a .dtable, publish the tree
+│   ├── admin.html        #    Admin console — import a .dtable, or edit people
 │   ├── css/style.css     #    All styling + the light/dark themes (CSS variables)
 │   ├── js/
 │   │   ├── config.js     #    🎛  Global design knobs (card size, colours, lines)
@@ -70,7 +73,8 @@ deploy to Cloudflare. The Worker itself is three small ES modules.
 │   │   ├── tree.js       #    Tree layout, rendering, pan/zoom
 │   │   ├── list.js       #    Member-list page
 │   │   ├── person.js     #    Profile page
-│   │   ├── admin.js      #    Upload page logic
+│   │   ├── admin.js      #    Admin: import view (convert + publish) and settings
+│   │   ├── admin-edit.js #    Admin: edit view (people, relationships, photos)
 │   │   ├── theme.js      #    Light/dark switch (remembers the choice)
 │   │   ├── branding.js   #    Family name + logo, fetched from /api/settings
 │   │   ├── unzip.js      #    Minimal ZIP reader (reads a .dtable in-browser)
@@ -247,6 +251,10 @@ What you get:
 - **`/admin` also sets the family tree name and logo.** They are stored outside
   the tree data, so a rename or a new logo takes effect at once and is not
   touched by the next upload or a rollback.
+- **`/admin` has an *Edit people* view** for the corrections that follow an
+  import: edit any field, add or delete a person, link parents and spouses, and
+  upload photos one at a time. Spouse links are written to both people and
+  deleting someone clears every reference to them.
 - **`git push` redeploys the code** via GitHub Actions and **never touches your
   data** — only the fictional sample tree is ever in the repo.
 

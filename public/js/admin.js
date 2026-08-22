@@ -326,6 +326,7 @@ async function loadStatus() {
     $("current-line").textContent =
       `Live since ${fmtWhen(s.current.publishedAt)} — ` +
       `${st.people ?? "?"} people, ${st.photos ?? "?"} photos. ` +
+      (s.current.editedAt ? `Edited ${fmtWhen(s.current.editedAt)}. ` : "") +
       `Storage: ${s.storage.toUpperCase()}.`;
 
     s.versions.forEach(v => {

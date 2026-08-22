@@ -33,6 +33,12 @@ const KEEP_VERSIONS = 5;
 /** the biggest logo we will accept — a top-bar icon, not a poster */
 const MAX_LOGO_BYTES = 2 * 1024 * 1024;
 
+/** the biggest single photo the editor will accept (phone cameras are big) */
+const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
+
+/** an edited tree cannot be endless — a guard against a runaway client */
+const MAX_PEOPLE = 5000;
+
 /** image types allowed for the logo */
 const LOGO_TYPES = {
   "image/png": "png", "image/jpeg": "jpg", "image/webp": "webp",
@@ -366,6 +372,79 @@ async function adminApi(request, env, url) {
     return json({ ok: true, version: id });
   }
 
+  // ---- the editor ------------------------------------------------------
+  // Unlike an import, editing does NOT create a version: it rewrites the
+  // people.json of the version that is live, in place. Copying every photo
+  // into a fresh version on each save would burn through the Worker's
+  // subrequest budget, and an edit is a small correction, not a new tree.
+  // The version list therefore stays a history of imports; the "Download a
+  // backup" button is the safety net before a big edit.
+
+  // GET /api/admin/data -> the tree as it is live right now
+  if (path === "data" && method === "GET") {
+    const current = await readCurrent(store, { fresh: true });
+    let text = null, version = null;
+    if (current?.version) {
+      const obj = await store.get(`versions/${current.version}/people.json`);
+      if (obj) { text = await new Response(obj.body).text(); version = current.version; }
+    }
+    if (text === null) {
+      // nothing published yet — start from the sample tree the site is showing
+      const res = await asset(request, env, "/data/people.json");
+      text = res.ok ? await res.text() : '{"people":[]}';
+    }
+    let parsed;
+    try { parsed = JSON.parse(text); } catch (_) { parsed = {}; }
+    return json({
+      version,
+      source: version ? "live" : "sample",
+      title: parsed.title || "",
+      people: Array.isArray(parsed.people) ? parsed.people : [],
+    });
+  }
+
+  // PUT /api/admin/data  { people, title } -> save the edited tree
+  if (path === "data" && method === "PUT") {
+    const body = await request.json().catch(() => null);
+    if (!body || !Array.isArray(body.people)) {
+      return json({ error: 'Expected a "people" array.' }, 400);
+    }
+    const problem = checkPeople(body.people);
+    if (problem) return json({ error: problem }, 400);
+
+    const id = await workingVersion(request, env, store);
+    const payload = JSON.stringify({ title: body.title || "", people: body.people });
+    await store.put(`versions/${id}/people.json`, payload, "application/json; charset=utf-8");
+
+    const current = await readCurrent(store, { fresh: true });
+    const photos = await store.list(`versions/${id}/photos/`);
+    await writeCurrent(store, {
+      version: id,
+      // "live since" belongs to the import; an edit only adds "edited"
+      publishedAt: current?.version === id ? current.publishedAt : new Date().toISOString(),
+      editedAt: new Date().toISOString(),
+      stats: { ...(current?.version === id ? current.stats : {}), people: body.people.length, photos: photos.length },
+    });
+    return json({ ok: true, version: id, people: body.people.length });
+  }
+
+  // PUT /api/admin/photo/<name> -> one photo, straight into the live version
+  m = /^photo\/(.+)$/.exec(path);
+  if (m && method === "PUT") {
+    const name = decodeURIComponent(m[1]);
+    if (!isSafePhotoName(name)) return json({ error: `Rejected photo name: ${name}` }, 400);
+    const type = (request.headers.get("Content-Type") || "").split(";")[0].trim().toLowerCase();
+    if (!type.startsWith("image/")) return json({ error: `That is not an image (${type || "no type"}).` }, 400);
+    const bytes = await request.arrayBuffer();
+    if (!bytes.byteLength) return json({ error: "The image was empty." }, 400);
+    if (bytes.byteLength > MAX_PHOTO_BYTES) {
+      return json({ error: `That photo is ${(bytes.byteLength / 1048576).toFixed(1)} MB — keep it under 10 MB.` }, 413);
+    }
+    const id = await workingVersion(request, env, store);
+    await store.put(`versions/${id}/photos/${name}`, bytes, type);
+    return json({ ok: true, name, path: `photos/${name}`, bytes: bytes.byteLength });
+  }
+
   // GET /api/admin/settings -> what the top bar currently shows
   if (path === "settings" && method === "GET") {
     const settings = await readSettings(store, { fresh: true });
@@ -433,6 +512,50 @@ async function adminApi(request, env, url) {
   }
 
   return json({ error: `Unknown admin endpoint: ${method} ${url.pathname}` }, 404);
+}
+
+/* The version the editor writes into: the live one, or a brand-new one
+   seeded with whatever the site is showing (the sample) if nothing has ever
+   been published. Seeding first means the pointer never points at an empty
+   version, so the site is consistent at every moment. */
+async function workingVersion(request, env, store) {
+  const current = await readCurrent(store, { fresh: true });
+  if (current?.version) {
+    const has = await store.get(`versions/${current.version}/people.json`);
+    if (has) return current.version;
+  }
+  const id = newVersionId();
+  const res = await asset(request, env, "/data/people.json");
+  const text = res.ok ? await res.text() : '{"people":[]}';
+  await store.put(`versions/${id}/people.json`, text, "application/json; charset=utf-8");
+  let people = 0;
+  try { people = (JSON.parse(text).people || []).length; } catch (_) {}
+  await writeCurrent(store, {
+    version: id,
+    publishedAt: new Date().toISOString(),
+    stats: { people, photos: 0, startedFromSample: true },
+  });
+  return id;
+}
+
+/* Enough validation to keep a broken client from writing a tree the site
+   cannot render. Anything subtler is the editor's job. */
+function checkPeople(people) {
+  if (people.length > MAX_PEOPLE) return `That is ${people.length} people — the limit is ${MAX_PEOPLE}.`;
+  const seen = new Set();
+  for (const p of people) {
+    if (!p || typeof p !== "object") return "One of the records is not an object.";
+    const id = p.id;
+    if (typeof id !== "string" || !id || id.length > 128 || id.includes("/")) {
+      return `A person has an unusable id: ${JSON.stringify(id)}`;
+    }
+    if (seen.has(id)) return `Two people share the id "${id}".`;
+    seen.add(id);
+    if (typeof p.name !== "string" || !p.name.trim()) return `The person "${id}" has no name.`;
+    if (p.name.length > 200) return `The name of "${id}" is too long.`;
+    if (p.spouses !== undefined && !Array.isArray(p.spouses)) return `"${p.name}" has a malformed spouse list.`;
+  }
+  return null;
 }
 
 /* Only ever redirect to a path on this site — never to "//evil.com". */

@@ -136,6 +136,37 @@ undo. There's also a **Download a backup of people.json** link.
 
 ---
 
+## Editing without re-importing
+
+`/admin` has two views. **Import data** is the wholesale path above. **Edit
+people** is for everything after it:
+
+- edit any field of any person — name, dates, profession, blood group, phone,
+  address, gender, birth order, married-in;
+- add a person, or delete one;
+- set a father and mother from a dropdown of everyone in the tree (a person's
+  own descendants are left out of that list, so a loop cannot be created);
+- add and remove spouses, with a status of married / engaged / separated /
+  divorced. The link is written to **both** people, and deleting someone clears
+  every reference to them;
+- upload a photo per person — JPEG, PNG, WebP or GIF, up to 10 MB. Each upload
+  gets a fresh filename so a replaced photo is never served from a cache.
+
+Changes are held in the page until you press **Save changes**; photos upload
+immediately (they have to exist before the tree can point at them).
+
+**One difference from an import:** an edit rewrites the live version in place
+rather than creating a new one, so there is no roll-back for it. Copying every
+photo into a fresh version on each save would blow through the Worker's
+subrequest budget, and an edit is a correction rather than a new tree. Use
+**Download a backup of people.json** before a big editing session.
+
+If nothing has ever been imported, the editor starts from the sample tree and
+saving turns it into your first real version — which means you can build a
+small tree entirely by hand and skip SeaTable altogether.
+
+---
+
 ## Updating the code from git
 
 Deploys run from GitHub Actions on every push to `main`.
