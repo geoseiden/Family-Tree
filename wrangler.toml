@@ -27,6 +27,20 @@ directory = "./public"
 binding = "ASSETS"
 run_worker_first = true
 
+# ---- Custom domain -----------------------------------------------
+# family-tree.thegeorge.in. Requires thegeorge.in to be a zone in THIS
+# Cloudflare account — a Workers custom domain cannot point at a zone in
+# a different account. Wrangler creates the DNS record itself; if a record
+# for this hostname already exists, the deploy fails until you remove it.
+#
+# Using a custom domain also means the address survives any future account
+# move, unlike a *.workers.dev subdomain.
+# The thegeorge.in zone was moved into this account, so this now resolves.
+# Wrangler creates and manages the DNS record itself — don't add one by hand.
+[[routes]]
+pattern = "family-tree.thegeorge.in"
+custom_domain = true
+
 # ---- Storage: R2 (the default) -----------------------------------
 # Create it once with:  npx wrangler r2 bucket create family-tree-data
 [[r2_buckets]]
