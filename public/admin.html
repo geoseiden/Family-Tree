@@ -52,7 +52,7 @@
 
     .btn-primary {
       padding: 11px 20px; font-size: 14.5px; font-weight: 600; font-family: inherit;
-      color: var(--accent-ink); background: var(--accent); border: 0; border-radius: 11px; cursor: pointer;
+      color: var(--gold-ink); background: var(--gold); border: 0; border-radius: 11px; cursor: pointer;
     }
     .btn-primary:disabled { opacity: .5; cursor: default; }
     .btn-ghost {
@@ -61,6 +61,11 @@
       border: 1px solid var(--card-border); border-radius: 9px; cursor: pointer;
     }
     .btn-ghost:hover { border-color: var(--accent); color: var(--accent); }
+    /* the one in the top bar has to read against navy */
+    .topbar .btn-ghost {
+      color: var(--bar-ink); background: var(--bar-field); border-color: var(--bar-field-border);
+    }
+    .topbar .btn-ghost:hover { background: var(--bar-field-hover); border-color: var(--gold); color: var(--gold-deep); }
 
     .summary { display: flex; gap: 26px; flex-wrap: wrap; margin: 4px 0 18px; }
     .stat .n { font-size: 26px; font-weight: 700; }
@@ -96,7 +101,7 @@
     table.versions tr:last-child td { border-bottom: 0; }
     .pill {
       display: inline-block; padding: 2px 9px; border-radius: 99px;
-      background: var(--accent-soft); color: var(--accent); font-size: 11.5px; font-weight: 600;
+      background: var(--gold-soft); color: var(--gold-deep); font-size: 11.5px; font-weight: 600;
     }
     /* ---- site identity panel ---- */
     .identity { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
@@ -123,7 +128,7 @@
       font-family: inherit; font-size: 14px; font-weight: 500; color: var(--muted); cursor: pointer;
     }
     .viewtab:hover { color: var(--ink); }
-    .viewtab.active { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+    .viewtab.active { background: var(--gold-soft); color: var(--gold-deep); font-weight: 600; }
 
     /* ---- editor ---- */
     .editor { display: grid; grid-template-columns: 268px minmax(0, 1fr); gap: 22px; }

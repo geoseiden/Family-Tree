@@ -1,8 +1,22 @@
 /* ===========================================================
-   style.css — modern family-tree theme, light and dark
+   style.css — navy-and-gold family-tree theme, light and dark
 
-   Every colour in the site comes from a token below. There are
-   three copies of the token set:
+   The palette has two jobs and keeps them apart:
+
+     gold   is ornament — the crest, the active tab, the marriage
+            rings, a card's hover hairline, the one primary button.
+            It only ever sits on navy or on a warm pale ground,
+            because gold made dark enough to read on white stops
+            looking like gold and starts looking olive.
+     blue   is action — links, focus rings, selection. It has to
+            pass contrast on a light background, so it stays a
+            deep royal blue rather than turning into trim.
+
+   The top bar is deep navy in BOTH themes: that is the dark
+   ground the gold needs, and it gives the site one identity
+   whichever theme you are in.
+
+   Every colour comes from a token below, written three times:
 
      :root                                  -> light (the default)
      @media (prefers-color-scheme: dark)    -> dark, for people who
@@ -11,42 +25,53 @@
                                                made with the toggle
 
    js/theme.js stamps data-theme on <html>, so the toggle always
-   wins over the system setting. Nothing else in the site needs
-   to know which theme is on.
+   wins over the system setting.
    =========================================================== */
 
 :root {
-  --bg: #eef2f8;
-  --canvas: #f7f9fc;
+  --bg: #f1efe8;           /* warm ivory ground — makes gold read as metal */
+  --canvas: #f8f6f1;
   --panel: #ffffff;
-  --ink: #2b3656;          /* navy text */
-  --muted: #8a93a8;        /* dates / secondary */
-  --line: #cdd8ea;         /* connection lines */
-  --card-border: #e8edf5;
-  --card-border-hover: #cfd8ec;
-  --accent: #5b6cf0;       /* indigo */
-  --accent-soft: #eef1fe;
+  --ink: #1e2941;          /* navy text */
+  --muted: #646a7f;        /* dates / secondary — dark enough to actually read */
+  --line: #cfd3e0;         /* connection lines stay cool, so they recede */
+  --card-border: #e8e4d9;
+  --card-border-hover: #d6c391;   /* a gold hairline when a card lifts */
+  --accent: #33478f;       /* royal blue — links, focus, selection */
+  --accent-soft: #eceffa;
   --accent-ink: #ffffff;   /* text on top of --accent */
-  --dot: #9fb2d0;
-  --ring: #7c8db3;
+  --dot: #a9b0c6;
+  --ring: #c9a227;         /* the interlocking marriage rings */
 
-  --avatar-bg: #eaeef6;    /* photo placeholder disc */
-  --avatar-ink: #aeb9cd;   /* the silhouette inside it */
-  --badge-ink: #b7c1d6;    /* little member icon on a card */
-  --chip-bg: #dfe5f0;      /* signed-in user chip */
-  --chip-ink: #9aa6bd;
+  --gold: #c9a227;         /* ornament on navy or on the ivory ground */
+  --gold-deep: #7d621a;    /* gold dark enough to be read as text */
+  --gold-soft: #f7f0dc;    /* badge / pill ground */
+  --gold-ink: #16203a;     /* navy text on top of --gold */
 
-  --field-bg: #fbfcfe;     /* inputs at rest */
+  /* the top bar is navy in both themes and has its own small palette */
+  --bar-bg: #16203a;
+  --bar-ink: #f3efe2;
+  --bar-muted: #9aa3bd;
+  --bar-border: rgba(201, 162, 39, .5);
+  --bar-field: rgba(255, 255, 255, .08);
+  --bar-field-border: rgba(255, 255, 255, .15);
+  --bar-field-hover: rgba(255, 255, 255, .16);
+
+  --avatar-bg: #edeae1;    /* photo placeholder disc */
+  --avatar-ink: #b4ac97;   /* the silhouette inside it */
+  --badge-ink: #c3bba6;    /* little member icon on a card */
+
+  --field-bg: #fbfaf7;     /* inputs at rest */
   --field-bg-focus: #ffffff;
 
   --ok: #1e8e5a;
   --danger: #c0392b;
-  --warn-bg: #fff8e6;
-  --warn-border: #f2e2b8;
+  --warn-bg: #fdf6e3;
+  --warn-border: #ecdcae;
   --warn-ink: #7a5c17;
 
-  --shadow: 0 4px 16px rgba(30, 45, 80, 0.07);
-  --shadow-hover: 0 10px 26px rgba(30, 45, 80, 0.16);
+  --shadow: 0 4px 16px rgba(35, 30, 15, 0.08);
+  --shadow-hover: 0 10px 26px rgba(35, 30, 15, 0.16);
   --radius: 16px;
 
   color-scheme: light;
@@ -55,74 +80,96 @@
 /* dark tokens, written once and referenced twice */
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0f131c;
-    --canvas: #0b0e15;
-    --panel: #171c27;
-    --ink: #e7ecf7;
-    --muted: #8b95ab;
-    --line: #35415c;
-    --card-border: #262d3d;
-    --card-border-hover: #3a4459;
-    --accent: #8091ff;
-    --accent-soft: #232a45;
-    --accent-ink: #10131c;
-    --dot: #4c5c80;
-    --ring: #93a2c6;
+    --bg: #0c1120;
+    --canvas: #080d19;
+    --panel: #141c31;
+    --ink: #e9e4d6;
+    --muted: #8e97b0;
+    --line: #2f3c5e;
+    --card-border: #232d49;
+    --card-border-hover: #6b5a2c;
+    --accent: #8ea3ff;
+    --accent-soft: #1d2745;
+    --accent-ink: #0c1120;
+    --dot: #4a5a80;
+    --ring: #d9b64a;
 
-    --avatar-bg: #232b3a;
-    --avatar-ink: #5f6c88;
-    --badge-ink: #566179;
-    --chip-bg: #232b3a;
-    --chip-ink: #7c88a3;
+    --gold: #d9b64a;
+    --gold-deep: #e8cd77;
+    --gold-soft: #241d0e;
+    --gold-ink: #16203a;
 
-    --field-bg: #111621;
-    --field-bg-focus: #0d111a;
+    --bar-bg: #090e1c;
+    --bar-ink: #f0ead9;
+    --bar-muted: #8b93ad;
+    --bar-border: rgba(217, 182, 74, .38);
+    --bar-field: rgba(255, 255, 255, .06);
+    --bar-field-border: rgba(255, 255, 255, .12);
+    --bar-field-hover: rgba(255, 255, 255, .14);
+
+    --avatar-bg: #202a44;
+    --avatar-ink: #606d8d;
+    --badge-ink: #4e5877;
+
+    --field-bg: #0e1526;
+    --field-bg-focus: #0b1120;
 
     --ok: #46c98c;
     --danger: #ff7d6e;
-    --warn-bg: #2a2313;
+    --warn-bg: #241d0e;
     --warn-border: #4a3d1c;
-    --warn-ink: #e6cf92;
+    --warn-ink: #e8cd77;
 
-    --shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
-    --shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.5);
+    --shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+    --shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.55);
 
     color-scheme: dark;
   }
 }
 
 :root[data-theme="dark"] {
-  --bg: #0f131c;
-  --canvas: #0b0e15;
-  --panel: #171c27;
-  --ink: #e7ecf7;
-  --muted: #8b95ab;
-  --line: #35415c;
-  --card-border: #262d3d;
-  --card-border-hover: #3a4459;
-  --accent: #8091ff;
-  --accent-soft: #232a45;
-  --accent-ink: #10131c;
-  --dot: #4c5c80;
-  --ring: #93a2c6;
+  --bg: #0c1120;
+  --canvas: #080d19;
+  --panel: #141c31;
+  --ink: #e9e4d6;
+  --muted: #8e97b0;
+  --line: #2f3c5e;
+  --card-border: #232d49;
+  --card-border-hover: #6b5a2c;
+  --accent: #8ea3ff;
+  --accent-soft: #1d2745;
+  --accent-ink: #0c1120;
+  --dot: #4a5a80;
+  --ring: #d9b64a;
 
-  --avatar-bg: #232b3a;
-  --avatar-ink: #5f6c88;
-  --badge-ink: #566179;
-  --chip-bg: #232b3a;
-  --chip-ink: #7c88a3;
+  --gold: #d9b64a;
+  --gold-deep: #e8cd77;
+  --gold-soft: #241d0e;
+  --gold-ink: #16203a;
 
-  --field-bg: #111621;
-  --field-bg-focus: #0d111a;
+  --bar-bg: #090e1c;
+  --bar-ink: #f0ead9;
+  --bar-muted: #8b93ad;
+  --bar-border: rgba(217, 182, 74, .38);
+  --bar-field: rgba(255, 255, 255, .06);
+  --bar-field-border: rgba(255, 255, 255, .12);
+  --bar-field-hover: rgba(255, 255, 255, .14);
+
+  --avatar-bg: #202a44;
+  --avatar-ink: #606d8d;
+  --badge-ink: #4e5877;
+
+  --field-bg: #0e1526;
+  --field-bg-focus: #0b1120;
 
   --ok: #46c98c;
   --danger: #ff7d6e;
-  --warn-bg: #2a2313;
+  --warn-bg: #241d0e;
   --warn-border: #4a3d1c;
-  --warn-ink: #e6cf92;
+  --warn-ink: #e8cd77;
 
-  --shadow: 0 4px 16px rgba(0, 0, 0, 0.38);
-  --shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.5);
+  --shadow: 0 4px 16px rgba(0, 0, 0, 0.45);
+  --shadow-hover: 0 10px 26px rgba(0, 0, 0, 0.55);
 
   color-scheme: dark;
 }
@@ -140,51 +187,48 @@ a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: none; }
 
 /* ---------------- top bar ---------------- */
+/* Deep navy in both themes, with a gold hairline for a rule — this is
+   the dark ground the gold ornament needs in order to look like metal. */
 .topbar {
   display: flex; align-items: center; gap: 26px;
   padding: 0 26px; height: 66px;
-  background: var(--panel);
-  border-bottom: 1px solid var(--card-border);
+  background: var(--bar-bg);
+  border-bottom: 1px solid var(--bar-border);
   position: sticky; top: 0; z-index: 20;
 }
 .brand { display: flex; align-items: center; gap: 10px; }
-.brand .logo { width: 30px; height: 30px; color: var(--accent); flex: none; }
+.brand .logo { width: 30px; height: 30px; color: var(--gold); flex: none; }
 /* a family's own uploaded logo replaces the built-in svg */
 .brand img.logo { border-radius: 8px; object-fit: contain; }
-.brand .brand-name { font-weight: 700; font-size: 19px; color: var(--ink); letter-spacing: .2px; }
+.brand .brand-name { font-weight: 700; font-size: 19px; color: var(--bar-ink); letter-spacing: .2px; }
 
 .tabs { display: flex; align-items: center; gap: 6px; height: 100%; }
 .tab {
   display: flex; align-items: center; height: 100%;
-  padding: 0 14px; color: var(--muted); font-size: 15px; font-weight: 500;
+  padding: 0 14px; color: var(--bar-muted); font-size: 15px; font-weight: 500;
   border-bottom: 2.5px solid transparent;
 }
-.tab:hover { color: var(--ink); }
-.tab.active { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+.tab:hover { color: var(--bar-ink); }
+.tab.active { color: var(--bar-ink); border-bottom-color: var(--gold); font-weight: 600; }
 
 .top-right { display: flex; align-items: center; gap: 14px; margin-left: auto; }
 .search {
   display: flex; align-items: center; gap: 8px;
-  background: var(--bg); border: 1px solid var(--card-border);
+  background: var(--bar-field); border: 1px solid var(--bar-field-border);
   border-radius: 22px; padding: 8px 14px; width: 270px;
 }
-.search input { border: none; background: transparent; outline: none; font-size: 14px; color: var(--ink); width: 100%; }
-.search input::placeholder { color: var(--muted); }
-.search svg { width: 16px; height: 16px; color: var(--muted); flex: none; }
+.search input { border: none; background: transparent; outline: none; font-size: 14px; color: var(--bar-ink); width: 100%; }
+.search input::placeholder { color: var(--bar-muted); }
+.search svg { width: 16px; height: 16px; color: var(--bar-muted); flex: none; }
 
 .icon-btn {
   width: 40px; height: 40px; border-radius: 50%;
-  border: 1px solid var(--card-border); background: var(--panel);
-  display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--ink);
+  border: 1px solid var(--bar-field-border); background: var(--bar-field);
+  display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--bar-ink);
 }
-.icon-btn:hover { background: var(--bg); }
+.icon-btn:hover { background: var(--bar-field-hover); }
+a.icon-btn { text-decoration: none; color: var(--bar-ink); flex: none; }
 .icon-btn svg { width: 18px; height: 18px; }
-.user-chip {
-  width: 40px; height: 40px; border-radius: 50%;
-  background: var(--chip-bg); color: var(--chip-ink);
-  display: flex; align-items: center; justify-content: center; flex: none;
-}
-.user-chip svg { width: 22px; height: 22px; }
 
 /* ---------------- light / dark toggle ---------------- */
 /* One button, two icons: show whichever theme the click leads to. */
@@ -211,7 +255,9 @@ a:hover { text-decoration: none; }
 .btn:hover { background: var(--bg); box-shadow: var(--shadow-hover); }
 .btn:active { transform: scale(.95); }
 .btn svg { width: 16px; height: 16px; }
-.btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+/* the one gold thing on a page: its primary action */
+.btn.primary { background: var(--gold); color: var(--gold-ink); border-color: var(--gold); }
+.btn.primary:hover { background: var(--gold); filter: brightness(1.06); }
 
 /* =========================================================
    TREE PAGE
@@ -323,7 +369,7 @@ a:hover { text-decoration: none; }
 .profile-head .sub { color: var(--muted); }
 .badge {
   display: inline-block; font-size: 12px; padding: 3px 11px; border-radius: 20px;
-  background: var(--accent-soft); color: var(--accent); margin-right: 6px; margin-top: 7px; font-weight: 500;
+  background: var(--gold-soft); color: var(--gold-deep); margin-right: 6px; margin-top: 7px; font-weight: 500;
 }
 
 .detail-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 28px; }
